@@ -1,0 +1,12 @@
+# Local browser profiles, document rendering files, and review intermediates
+/.atlas-build/qa-edge/
+/.design-*/
+/.dropmap-tmp-*/
+/.review-*/
+/.srs-prd-*/
+
+# One-time source migrations and local file transfer utilities
+/.atlas-build/finish-intake.cjs
+/.atlas-build/integrate-intake.cjs
+/.atlas-build/refine-intake.cjs
+/.atlas-build/*transfer.py
