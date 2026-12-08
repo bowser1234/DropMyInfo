@@ -130,6 +130,7 @@ function renderPanel(){
  const kind={root:'전체 보기',group:'분류',folder:'하위 폴더',doc:'문서'};
  panel.replaceChildren(element('div','eyeline',kind[n.kind]),element('h2','',n===mid&&folderName?folderName:n.title));
  if(n.kind==='doc'){docPanel(panel,n);return;}
+ if(n===mid&&inputState.graph==='mine'&&!documents){renderEmptyMap(panel);return;}
  const metrics=element('div','metrics');
  if(n===mid)metrics.append(metric(groupCount,'분류'),metric(folderCount,'하위 폴더'),metric(documents,'문서'));
  else metrics.append(metric(n.folderCount,'하위 폴더'),metric(n.count,'소속 문서'));

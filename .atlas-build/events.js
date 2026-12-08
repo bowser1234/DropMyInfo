@@ -6,6 +6,7 @@ function renderControls(){
  ui('source').textContent=(folderName||'예시 자료')+' · 문서 '+documents.toLocaleString('ko-KR')+'개';
  ui('cross-legend').hidden=!extraLinks.length;action('sample').hidden=!folderName;
  ui('note').textContent=mode===3&&!renderer?'호환 3D 보기':'';
+ renderMapControls();
 }
 function refresh(){hover=null;surface.style.cursor='grab';surface.title='';setSpin(false);rebuildGraph();renderControls();renderPanel();fit();}
 function manual(){tween=null;if(spin)setSpin(false);}
@@ -19,7 +20,7 @@ function moveThrough(side,forward){
 }
 const directory=$('[data-input="folder"]');
 action('folder').onclick=()=>directory.click();
-directory.onchange=()=>{const files=Array.from(directory.files);directory.value='';if(!files.length)return;readVersion++;inputState.graph='folder';loadFiles(files);refresh();acceptFiles(files);showScreen('map');};
+directory.onchange=()=>{const files=Array.from(directory.files);directory.value='';if(!files.length)return;readVersion++;setFilter('all');acceptFiles(files);showScreen('inbox');};
 action('sample').onclick=()=>{readVersion++;inputState.graph='sample';sample();refresh();renderJobs();};
 root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(mode===+b.dataset.mode)return;mode=+b.dataset.mode;setSpin(false);renderControls();fit();});
 action('rotate').onclick=()=>{tween=null;setSpin(!spin);};
@@ -54,7 +55,7 @@ surface.onkeydown=e=>{
  else pan((Number(k==='arrowleft'||k==='a')-Number(k==='arrowright'||k==='d'))*20,(Number(k==='arrowup'||k==='w')-Number(k==='arrowdown'||k==='s'))*20);
  schedule();
 };
-root.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputState.screen==='map'&&!editDialog.open&&route.length){e.preventDefault();up();surface.focus({preventScroll:true});}});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputState.screen==='map'&&!editDialog.open&&!mapDialog.open&&route.length){e.preventDefault();up();surface.focus({preventScroll:true});}});
 glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer=null;glCanvas.hidden=true;renderControls();schedule();});
 glCanvas.addEventListener('webglcontextrestored',()=>{initializeGL();refresh();resize();});
 sample();initializeGL();rebuildGraph();renderPanel();renderControls();resize();new ResizeObserver(()=>{if(!graphScreen.hidden)resize();}).observe(field);wireIntake();

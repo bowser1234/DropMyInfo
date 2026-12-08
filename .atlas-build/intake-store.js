@@ -14,16 +14,18 @@ function keepRecord(job){jobs.set(job.id,job);archiveDirty=true;displayJobs();re
 function openStorage(){
  return new Promise((resolve,reject)=>{
   if(!window.indexedDB){reject(new Error('unavailable'));return;}
-  const request=window.indexedDB.open('dropmyinfo-intake',1);
-  request.onupgradeneeded=()=>request.result.createObjectStore('jobs',{keyPath:'id'});
+  const request=window.indexedDB.open('dropmyinfo-intake',2);
+  request.onupgradeneeded=()=>{
+   for(const name of ['jobs','maps','settings'])if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name,{keyPath:'id'});
+  };
   request.onerror=()=>reject(request.error);
-  request.onblocked=()=>reject(new Error('다른 탭에서 보관함을 사용하고 있습니다.'));
-  request.onsuccess=()=>resolve(request.result);
+  request.onblocked=()=>storeWarning('보관함을 갱신하고 있습니다. 다른 DropMyInfo 탭을 닫거나 새로고침해 주세요.');
+  request.onsuccess=()=>{storeWarning('');resolve(request.result);};
  });
 }
-function allStored(db){
+function allStored(db,store='jobs'){
  return new Promise((resolve,reject)=>{
-  const request=db.transaction('jobs').objectStore('jobs').getAll();
+  const request=db.transaction(store).objectStore(store).getAll();
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error);
  });
@@ -55,7 +57,7 @@ function errorReason(error){
  return error.message||'자료를 저장할 수 없습니다. 다시 시도해 주세요.';
 }
 function newJob(kind,values){
- const now=Date.now();return {id:makeId(),kind,state:'queued',stamp:0,revision:1,history:[],created:now,updated:now,attempt:1,checkpoint:'queued',error:'',...values};
+ const now=Date.now();return {id:makeId(),mapId:selectedMapId,kind,state:'queued',stamp:0,revision:1,history:[],created:now,updated:now,attempt:1,checkpoint:'queued',error:'',...values};
 }
 function memoTitle(title,body){return title.trim()||body.split(/\r?\n/).map(line=>line.trim()).find(Boolean)?.slice(0,55)||'메모';}
 function createMemo(title,body){
@@ -96,8 +98,10 @@ async function readTextResult(source){
 }
 async function organize(entry){
  if(entry.kind==='note')return {preview:entry.body.slice(0,8192),length:entry.body.length,lines:entry.body.split(/\r?\n/).length,onlySource:false};
- if(!isTextInput(entry))return {onlySource:true};
- return readTextResult(entry.source);
+ validateLecture(entry);
+ const text=isTextInput(entry)?await readTextResult(entry.source):{onlySource:true};
+ const classification=await requestLectureAI(entry,'classify');
+ return {...text,classification};
 }
 async function runJob(initial){
  let entry=initial;
@@ -148,7 +152,7 @@ async function retry(id,newFile){
  if(newFile)Object.assign(patch,{revision:entry.revision+1,history:[...entry.history,{revision:entry.revision,name:entry.name,source:entry.source}],source:newFile,size:newFile.size,name:newFile.name,mime:newFile.type,path:newFile.webkitRelativePath||newFile.name,checkpoint:'queued',updated:Date.now()});
  try{
   const accepted=await queueChange(entry,patch);
-  if(accepted){if(inputState.filter==='failed')setFilter('all');announceJob(entry.name+' 다시 시도를 접수했습니다.');}
+  if(accepted&&jobMapId(entry)===selectedMapId){if(inputState.filter==='failed')setFilter('all');announceJob(entry.name+' 다시 시도를 접수했습니다.');}
   return accepted;
  }catch{return false;}
 }
@@ -164,7 +168,9 @@ async function restoreIntake(){
   const items=await allStored(db);inputState.db=db;
   db.onversionchange=()=>{db.close();storeWarning('보관함이 다른 탭에서 갱신되었습니다. 이 페이지를 다시 열어 주세요.');};
   for(const item of items)if(!jobs.has(item.id))keepRecord(item);
+  await restoreMapLibrary(db);
  }catch{
-  storeWarning('이 환경에서는 자료를 현재 탭에만 보관합니다. 계속 보관하려면 HTML 파일을 일반 브라우저에서 열어 주세요.');
+  inputState.db?.close();inputState.db=null;
+  storeWarning('이 환경에서는 지도와 자료를 현재 탭에만 보관합니다. 브라우저의 저장 공간과 권한을 확인해 주세요.');
  }
 }

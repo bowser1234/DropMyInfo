@@ -4,6 +4,10 @@ const assert=require('node:assert/strict');
 const html=fs.readFileSync('dropmyinfo-preview.html','utf8');
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const markup=html.split('<script>')[0].replace(/<style>[\s\S]*?<\/style>/g,'');
+const requests=[],requestDetails=[];let summaryFailure=false,classifyGate=null;
+const classification={course:'생성형 AI',topic:'Transformer',material_type:'강의자료',week:'3주차',tags:['attention'],reason:'본문의 주제에 따라 분류',confidence:.9};
+const summary={overview:'강의 요약 <img src=x>',key_points:['attention 핵심'],key_terms:[{term:'Query',definition:'질의'}],study_questions:['어떻게 계산하는가?'],limitations:''};
+const mockFetch=async(url,options)=>{requests.push(url);if(options?.body)requestDetails.push({url,...JSON.parse(options.body)});if(url==='/api/classify'&&classifyGate)await classifyGate;if(url==='/api/health')return {ok:true,json:async()=>({configured:true,message:'ChatGPT 구독 연결됨'})};if(url==='/api/summarize'&&summaryFailure)return {ok:false,json:async()=>({error:'사용 한도 초과'})};return {ok:true,json:async()=>structuredClone(url==='/api/classify'?classification:summary)};};
 const pause=()=>new Promise(resolve=>setImmediate(resolve));
 class Element{
  constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.dataset={};this.events={};this._text='';this.className='';this.value='';this.style={setProperty(){}};this.classList={toggle:(k,v)=>{this.className=this.className.split(/\s+/).filter(n=>n!==k).concat(v?[k]:[]).join(' ');},add:k=>this.classList.toggle(k,true),remove:k=>this.classList.toggle(k,false)};}
@@ -33,25 +37,25 @@ function dom(){
  }return page.querySelector('section');
 }
 function storage(){
- const records=new Map(),state={fail:false};
- const api={records,state,open(){
-  const r={};queueMicrotask(()=>{r.result={createObjectStore(){},close(){},transaction(){
+ const records=new Map(),state={fail:false},tables=new Map([['jobs',records]]);
+ const api={records,state,tables,open(){
+  const r={};queueMicrotask(()=>{r.result={objectStoreNames:{contains:name=>tables.has(name)},createObjectStore(name){tables.set(name,new Map());},close(){},transaction(){
    const tx={error:null};let aborted=false;tx.abort=()=>{aborted=true;queueMicrotask(()=>tx.onabort?.());};
-   tx.objectStore=()=>({
-    getAll(){const q={};queueMicrotask(()=>{q.result=Array.from(records.values(),r=>structuredClone(r));q.onsuccess();});return q;},
-    get(k){const q={};queueMicrotask(()=>{q.result=structuredClone(records.get(k));q.onsuccess();});return q;},
-    put(j){queueMicrotask(()=>{if(aborted)return;if(state.fail){tx.error=new DOMException('full','QuotaExceededError');tx.onabort();return;}records.set(j.id,structuredClone(j));tx.oncomplete();});}
-   });return tx;
+   tx.objectStore=name=>{const table=tables.get(name);return ({
+    getAll(){const q={};queueMicrotask(()=>{q.result=Array.from(table.values(),r=>structuredClone(r));q.onsuccess();});return q;},
+    get(k){const q={};queueMicrotask(()=>{q.result=structuredClone(table.get(k));q.onsuccess();});return q;},
+    put(j){queueMicrotask(()=>{if(aborted)return;if(state.fail){tx.error=new DOMException('full','QuotaExceededError');tx.onabort();return;}table.set(j.id,structuredClone(j));tx.oncomplete();});}
+   });};return tx;
   }};r.onupgradeneeded?.();r.onsuccess();});return r;
  }};return api;
 }
 function boot(db){
  const root=dom(),doc={activeElement:null,getElementById:()=>root,createElement:t=>new Element(t),createTextNode:s=>{const n=new Element('text');n.textContent=s;return n;}};
- const env={document:doc,console:{warn(){},log(){},error(){}},crypto:globalThis.crypto,structuredClone,TextDecoder,DOMException,Blob,File,URL,performance,Date,Intl,requestAnimationFrame:()=>1,matchMedia:()=>({matches:true}),ResizeObserver:class{observe(){}},setTimeout,clearTimeout,indexedDB:db,location:{hash:''}};
+ const env={document:doc,console:{warn(){},log(){},error(){}},crypto:globalThis.crypto,structuredClone,TextDecoder,DOMException,Blob,File,URL,performance,Date,Intl,requestAnimationFrame:()=>1,matchMedia:()=>({matches:true}),ResizeObserver:class{observe(){}},setTimeout,clearTimeout,indexedDB:db,fetch:mockFetch,btoa,AbortSignal,location:{hash:'',protocol:'http:'}};
  env.window=env;env.self=env;
- const expose='globalThis.testApp={jobs,ready:storeReady,get active(){return active;},get nodes(){return nodes;},get busy(){return draining;},showScreen,renderJobs,retry,inputState,editMemo,queueChange};';
+ const expose='globalThis.testApp={jobs,ready:storeReady,get active(){return active;},get nodes(){return nodes;},get busy(){return draining;},showScreen,renderJobs,retry,inputState,editMemo,queueChange,summaryTasks,summarizeLecture,mapLibrary,selectMap,createMap,mapJobs,get selectedMapId(){return selectedMapId;}};';
  vm.runInNewContext(js.replace(/\}\)\(\);\s*$/,()=>expose+'})();'),env);
- const api=env.testApp;return {root,api,q:s=>root.querySelector(s),async settle(){await api.ready;for(let i=0;i<100;i++){await pause();if(!api.busy){api.renderJobs();return;}}throw Error('jobs did not settle');}};
+ const api=env.testApp;return {root,api,q:s=>root.querySelector(s),async settle(){await api.ready;for(let i=0;i<100;i++){await pause();if(!api.busy&&![...api.summaryTasks.values()].some(t=>t.state==='loading')){api.renderJobs();return;}}throw Error('jobs did not settle');}};
 }
 (async()=>{
  const db=storage(), u=boot(db),e={preventDefault(){}};
@@ -80,6 +84,18 @@ function boot(db){
  const fixed=u.api.jobs.get(failed.id);assert.equal(fixed.state,'done');assert.equal(fixed.attempt,3);assert.equal(fixed.history[0].name,bad.name);assert.equal(u.api.jobs.size,4);
  await u.api.retry(failed.id);assert.equal(u.api.jobs.get(failed.id).attempt,3);
  u.api.showScreen('map',md.id);assert.equal(u.api.active.jobId,md.id);assert.equal(u.q('.saved-body').textContent,md.result.preview);
+ await u.settle();
+ assert.equal(u.api.jobs.get(md.id).summary.overview,summary.overview);
+ assert(u.q('.lecture-summary').textContent.includes('강의 요약 <img src=x>'));
+ assert(!u.q('.lecture-summary').querySelector('img'));
+ assert([...u.api.nodes.values()].some(n=>n.title==='생성형 AI'));
+ const summaryCount=requests.filter(x=>x==='/api/summarize').length;
+ u.api.showScreen('map',note.id);u.api.showScreen('map',md.id);await u.settle();
+ assert.equal(requests.filter(x=>x==='/api/summarize').length,summaryCount);
+ summaryFailure=true;u.api.showScreen('map',fixed.id);await u.settle();
+ assert(u.q('.lecture-summary').textContent.includes('사용 한도 초과'));
+ summaryFailure=false;u.q('.lecture-summary').querySelector('button').click();await u.settle();
+ assert.equal(u.api.jobs.get(fixed.id).summary.revision,fixed.revision);
  const restart=boot(db);await restart.settle();assert.equal(restart.api.jobs.size,4);assert.equal(restart.api.jobs.get(note.id).revision,2);assert.equal(restart.api.nodes.size,u.api.nodes.size);
  await assert.rejects(()=>restart.api.editMemo(note,'old','stale'));assert.equal(db.records.get(note.id).body,'수정한 메모');
  db.state.fail=true;u.q('[data-view="inbox"]').click();body.value='용량 초과 시 보존';u.q('[data-note-form="add"]').onsubmit(e);await u.settle();
@@ -87,6 +103,40 @@ function boot(db){
  await u.api.retry(quota.id);await u.settle();assert.equal(u.api.jobs.get(quota.id).state,'done');assert.equal(u.api.jobs.size,5);
  db.records.set(quota.id,{...db.records.get(quota.id),state:'processing',checkpoint:'stored'});
  const resumed=boot(db);await resumed.settle();assert.equal(resumed.api.jobs.get(quota.id).state,'done');assert.equal(resumed.api.jobs.size,5);
+ const extra=[new File(['unsupported'],'old.hwp'),new File([],'empty.txt'),new File(['자료'],'ok.txt')];
+ u.root.events.drop({...e,dataTransfer:{types:['Files'],files:extra}});await u.settle();
+ assert.equal([...u.api.jobs.values()].find(j=>j.name==='old.hwp').state,'failed');
+ assert.equal([...u.api.jobs.values()].find(j=>j.name==='empty.txt').state,'failed');
+ assert.equal([...u.api.jobs.values()].find(j=>j.name==='ok.txt').state,'done');
+ // Map creation must preserve legacy records and isolate files while work is in flight.
+ const mapsDb=storage(),legacy={...db.records.get(md.id)};delete legacy.mapId;
+ legacy.result={...legacy.result,classification:{...classification,course:'기존 과목'}};mapsDb.records.set(legacy.id,legacy);
+ const multi=boot(mapsDb);await multi.settle();
+ assert.equal(multi.api.selectedMapId,'default');assert(multi.api.nodes.has('job:'+legacy.id));
+ multi.q('[data-action="new-map"]').click();assert(multi.q('[data-map-dialog]').open);
+ const mapName=multi.q('[data-map="name"]');mapName.value='   ';mapName.oninput();assert(multi.q('[data-action="create-map"]').disabled);
+ await multi.q('[data-map-form]').onsubmit(e);assert(multi.q('[data-map="error"]').textContent.includes('이름'));
+ mapName.value=' 전공 자료 ';mapName.oninput();await multi.q('[data-map-form]').onsubmit(e);
+ const createdId=multi.api.selectedMapId;assert.notEqual(createdId,'default');assert.equal(multi.api.mapLibrary.size,2);
+ assert.equal(multi.api.mapJobs().length,0);assert.equal(multi.api.nodes.size,1);assert(multi.q('.details').textContent.includes('첫 자료'));
+ multi.q('[data-action="sample"]').click();assert.equal(multi.q('[data-action="mine"]').hidden,false);multi.q('[data-action="mine"]').click();assert.equal(multi.api.nodes.size,1);
+ assert.equal(mapsDb.tables.get('maps').get(createdId).name,'전공 자료');
+ const mapMemo=multi.q('[data-note="body"]');mapMemo.value='새 지도 메모';multi.q('[data-note-form="add"]').onsubmit(e);await multi.settle();
+ let release;classifyGate=new Promise(resolve=>{release=resolve;});
+ const beforeRequest=requestDetails.length;
+ multi.root.events.drop({...e,dataTransfer:{types:['Files'],files:[new File(['강의 본문'],'새강의.txt')]}});
+ for(let i=0;i<50&&requestDetails.length===beforeRequest;i++)await pause();
+ assert.equal(requestDetails.length,beforeRequest+1);assert.deepEqual(requestDetails.at(-1).known_courses,[]);
+ await multi.api.selectMap('default');release();classifyGate=null;await multi.settle();
+ assert.equal(multi.api.mapJobs().length,1);assert(!multi.q('.queue-list').textContent.includes('새강의.txt'));
+ await multi.api.selectMap(createdId);multi.api.showScreen('map');assert.equal(multi.api.mapJobs().length,2);
+ assert(!multi.api.nodes.has('job:'+legacy.id));assert([...multi.api.nodes.values()].some(n=>n.title==='새강의.txt'));
+ await assert.rejects(()=>multi.api.createMap('전공   자료'));assert.equal(multi.api.mapLibrary.size,2);
+ await assert.rejects(()=>multi.api.createMap('x'.repeat(51)));
+ const reloadedMaps=boot(mapsDb);await reloadedMaps.settle();assert.equal(reloadedMaps.api.selectedMapId,createdId);assert.equal(reloadedMaps.api.mapJobs().length,2);
+ mapsDb.state.fail=true;await assert.rejects(()=>multi.api.createMap('저장 실패'));assert.equal(multi.api.mapLibrary.size,2);assert.equal(multi.api.selectedMapId,createdId);mapsDb.state.fail=false;
+ await reloadedMaps.api.selectMap('default');assert(reloadedMaps.api.nodes.has('job:'+legacy.id));
  const session=boot(undefined);await session.settle();assert.equal(session.q('[data-job-ui="storage"]').hidden,false);
- console.log('PASS: controls, quick memo, edit history, graph, Markdown drop, literal HTML, mixed batch, per-item failure, retry and replacement, reload, interrupted job, quota recovery, stale edit, no-DB notice.');
+ await session.api.createMap('임시 지도');assert.equal(session.api.mapLibrary.size,2);
+ console.log('PASS: map creation, map isolation, in-flight upload ownership, legacy records, selected-map persistence, duplicate/invalid names, map storage failure, AI classification, summary on click, cached summary, literal AI output, summary failure/retry, invalid file isolation, controls, quick memo, edit history, graph, Markdown drop, literal HTML, mixed batch, per-item failure, retry and replacement, reload, interrupted job, quota recovery, stale edit, no-DB notice.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -10,3 +10,8 @@
 /.atlas-build/integrate-intake.cjs
 /.atlas-build/refine-intake.cjs
 /.atlas-build/*transfer.py
+
+# Local runtime and Python cache
+.venv/
+__pycache__/
+*.pyc

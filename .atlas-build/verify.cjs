@@ -43,7 +43,7 @@ surface.onpointermove({pointerId:1,clientX:270,clientY:210});surface.onpointerup
 surface.onpointerdown({button:0,pointerId:1,clientX:100,clientY:100});surface.onpointerdown({button:0,pointerId:2,clientX:140,clientY:100});
 const pinch=view.d;surface.onpointermove({pointerId:2,clientX:200,clientY:100});assert(view.d<pinch);surface.onpointerup({pointerId:2});surface.onpointerup({pointerId:1});assert.equal(active,mid);
 const files=['책상/보고서/자료/회의.txt','책상/보고서/자료/원가.pdf','책상/보고서/회의.txt','책상/메모.txt'].map(path=>({name:path.split('/').pop(),webkitRelativePath:path,type:'',size:40}));
-directory.files=files;directory.onchange();assert.equal(folderName,'책상');assert.equal(documents,4);assert.equal(groupCount,1);assert.equal(folderCount,1);assert.equal(visible.length,7);assert.equal(visibleEdges.length,6);
+loadFiles(files);refresh();assert.equal(folderName,'책상');assert.equal(documents,4);assert.equal(groupCount,1);assert.equal(folderCount,1);assert.equal(visible.length,7);assert.equal(visibleEdges.length,6);
 openNode('/보고서/자료/회의.txt');assert.equal(active.file,files[0]);assert.equal(route.length,3);assert.notEqual(nodes.get('/보고서/회의.txt'),active);
 action('sample').onclick();assert.equal(documents,12);assert.equal(folderName,'');assert.equal(active,mid);
 renderer={};scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(43,w/h,.1,150000);rebuildGraph();

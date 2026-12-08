@@ -5,10 +5,11 @@ const cachedRows=new Map();
 function availableOnMap(job){return job.state==='done'||(job.state==='failed'&&job.checkpoint==='stored');}
 function mapFromJobs(){
  const previous=inputState.graph==='mine'?active?.id:null;
- inputState.graph='mine';startData('내 자료');
- const source=Array.from(jobs.values()).filter(availableOnMap).sort((a,b)=>a.created-b.created);
+ inputState.graph='mine';startData(currentMap().name);
+ const source=mapJobs().filter(availableOnMap).sort((a,b)=>a.created-b.created);
  for(const job of source){
-  const folders=job.kind==='note'?['메모']:['파일',...(job.path||job.name).split('/').slice(0,-1)];
+  const classification=job.state==='done'?job.result?.classification:null;
+  const folders=job.kind==='note'?['메모']:classification?[classification.course,classification.topic]:['미분류'];
   let parent='';
   for(const name of folders){
    const key=parent+'/intake:'+encodeURIComponent(name);
@@ -42,9 +43,18 @@ function storedDocument(panel,entry){
   panel.append(history);
  }
  if(entry.state==='failed'){panel.append(element('p','job-error',entry.error));return;}
+ if(!isNote&&entry.state==='done'){
+  if(entry.result?.classification){
+   panel.append(classificationChips(entry.result.classification),element('p','classification-reason',entry.result.classification.reason));
+  }else{
+   panel.append(button('AI로 분류하기',()=>queueChange(jobs.get(entry.id),{checkpoint:'stored',result:null,summary:null}).catch(()=>{}),'quiet'));
+  }
+  if(lectureExtensions.test(entry.name))renderLectureSummary(panel,entry);
+ }
  if(entry.result?.onlySource){panel.append(element('p','status','원본 파일을 보관했습니다.'));return;}
  const preview=isNote?entry.body:entry.result?.preview||'';
- panel.append(element('pre','saved-body',preview||'빈 문서입니다.'));
+ if(isNote)panel.append(element('pre','saved-body',preview||'빈 문서입니다.'));
+ else{const original=element('details','original-preview');original.append(element('summary','','원문 미리보기'),element('pre','saved-body',preview||'빈 문서입니다.'));panel.append(original);}
  if(!isNote&&entry.result?.length>preview.length)panel.append(element('p','status','앞부분을 표시했습니다. 전체 내용은 원본에서 확인할 수 있습니다.'));
  if(isNote&&entry.history.length){
   const versions=element('details','memo-history');versions.append(element('summary','','이전 버전 '+entry.history.length+'개'));
@@ -55,13 +65,14 @@ function storedDocument(panel,entry){
  }
 }
 function showScreen(name,docId){
+ if(docId&&jobs.has(docId)&&jobMapId(jobs.get(docId))!==selectedMapId)void selectMap(jobMapId(jobs.get(docId)));
  const wasMap=inputState.screen==='map';
  inputState.screen=name;
  const showMap=name==='map';
  graphScreen.hidden=!showMap;inboxScreen.hidden=showMap;
  root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
  if(showMap){
-  const hasArchive=Array.from(jobs.values()).some(availableOnMap);
+  const hasArchive=mapJobs().some(availableOnMap);
   if(docId||(hasArchive&&archiveDirty&&inputState.graph!=='folder'))mapFromJobs();
   if(!wasMap)resize();
   if(docId)openNode('job:'+docId);
@@ -82,9 +93,9 @@ function makeJobRow(entry){
  pill.append(element('i','phase-dot'),document.createTextNode(stageNames[entry.state]));
  head.append(badge,labels,pill);wrap.append(head);
  let detail='';
- if(entry.state==='done')detail=entry.result.onlySource?'원본 파일 보관 완료':'본문 '+entry.result.lines.toLocaleString('ko-KR')+'줄 정리 완료';
+ if(entry.state==='done')detail=entry.result.classification?'AI 분류 완료 · '+entry.result.classification.course+' / '+entry.result.classification.topic:entry.result.onlySource?'원본 파일 보관 완료':'본문 '+entry.result.lines.toLocaleString('ko-KR')+'줄 정리 완료';
  else if(entry.state==='failed')detail=entry.checkpoint==='stored'?'원본 보관 완료 · 내용 정리 실패':'원본 보관 실패';
- else detail=entry.state==='queued'?'처리 순서를 기다리고 있습니다.':entry.state==='storing'?'원본을 보관하고 있습니다.':entry.state==='stored'?'내용 정리를 기다리고 있습니다.':'본문과 파일 정보를 정리하고 있습니다.';
+ else detail=entry.state==='queued'?'처리 순서를 기다리고 있습니다.':entry.state==='storing'?'원본을 보관하고 있습니다.':entry.state==='stored'?'AI 분류를 기다리고 있습니다.':entry.kind==='file'?'ChatGPT가 과목과 주제를 분류하고 있습니다.':'메모를 정리하고 있습니다.';
  const status=element('div','job-stage',detail);
  if(entry.state!=='done'){
   const bars=element('span','stage-bars');bars.setAttribute('aria-hidden','true');
@@ -101,7 +112,7 @@ function makeJobRow(entry){
   }
  }
  if(entry.kind==='note'&&group!=='working')ops.append(button('편집',()=>beginEdit(entry),'quiet'));
- if(entry.state==='done')ops.append(button('지도에서 열기',()=>showScreen('map',entry.id),'quiet'));
+ if(entry.state==='done')ops.append(button(entry.kind==='file'?'지도에서 요약 보기':'지도에서 열기',()=>showScreen('map',entry.id),'quiet'));
  lower.append(status,ops);wrap.append(lower);
  if(entry.error)wrap.append(element('p','job-error',entry.error));
  const steps=element('details','job-steps');steps.append(element('summary','','처리 단계'));
@@ -113,7 +124,8 @@ function makeJobRow(entry){
  return wrap;
 }
 function renderJobs(){
- const list=jobUi('list'),all=Array.from(jobs.values()).sort((a,b)=>b.updated-a.updated||b.created-a.created);
+ renderMapControls();
+ const list=jobUi('list'),all=mapJobs().sort((a,b)=>b.updated-a.updated||b.created-a.created);
  const counts={all:all.length,working:0,done:0,failed:0};
  for(const entry of all)counts[jobGroup(entry)]++;
  root.querySelectorAll('[data-filter]').forEach(b=>{
@@ -122,7 +134,7 @@ function renderJobs(){
  inboxScreen.classList.toggle('has-jobs',all.length>0);
  const counter=$('.nav-count');counter.textContent=String(counts.working||counts.failed||'');counter.hidden=!counter.textContent;
  action('retry-all').hidden=counts.failed<2;
- action('mine').hidden=!all.some(availableOnMap)||inputState.graph==='mine';
+ action('mine').hidden=inputState.graph==='mine';
  if(inputState.screen!=='inbox')return;
  const filtered=all.filter(e=>inputState.filter==='all'||jobGroup(e)===inputState.filter);
  jobUi('count').textContent=filtered.length+'건';
@@ -155,6 +167,10 @@ function beginEdit(entry){
 }
 function setFilter(filter){inputState.filter=filter;rowLimit=40;renderJobs();}
 function wireIntake(){
+ wireMapLibrary();
+ action('upload-lectures').onclick=()=>filePicker.click();
+ action('check-ai').onclick=checkAiConnection;
+ void checkAiConnection();
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showScreen(b.dataset.view));
  root.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));
  action('mine').onclick=()=>{mapFromJobs();showScreen('map');};
@@ -195,13 +211,13 @@ function wireIntake(){
  action('cancel-edit').onclick=()=>editDialog.close();
  editDialog.addEventListener('close',()=>{inputState.editing=null;});
  action('retry-all').onclick=async()=>{
-  const failed=Array.from(jobs.values()).filter(j=>j.state==='failed');action('retry-all').disabled=true;
+  const failed=mapJobs().filter(j=>j.state==='failed');action('retry-all').disabled=true;
   try{for(const entry of failed)await retry(entry.id);}finally{action('retry-all').disabled=false;}
  };
  storeReady=restoreIntake();
  storeReady.then(()=>{
+  mapsReady=true;mapFromJobs();renderMapControls();
   if(window.location?.hash==='#processing')showScreen('inbox');
-  else if(inputState.screen==='map'&&inputState.graph==='sample'&&Array.from(jobs.values()).some(availableOnMap))mapFromJobs();
   renderJobs();drain();
  });
 }
