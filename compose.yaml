@@ -1,0 +1,26 @@
+name: dropmyinfo
+services:
+  web:
+    build:
+      context: .
+    image: dropmyinfo:local
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DROPMYINFO_PORT:-8000}:8000"
+    environment:
+      DROPMYINFO_PUBLIC_PORT: "${DROPMYINFO_PORT:-8000}"
+    volumes:
+      - codex-login:/home/app/.codex
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=512m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    stop_grace_period: 15s
+
+volumes:
+  codex-login:

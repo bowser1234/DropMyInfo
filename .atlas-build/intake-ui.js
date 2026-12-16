@@ -2,14 +2,14 @@ const graphScreen=$('[data-screen="map"]'),inboxScreen=$('[data-screen="inbox"]'
 const editDialog=$('.memo-modal'),filePicker=$('[data-input="files"]'),repairPicker=$('[data-input="repair"]');
 let rowLimit=40;
 const cachedRows=new Map();
-function availableOnMap(job){return job.state==='done'||(job.state==='failed'&&job.checkpoint==='stored');}
+function availableOnMap(job){return Boolean(job.result?.classification)||job.state==='done'||(job.state==='failed'&&job.checkpoint==='stored');}
 function mapFromJobs(){
  const previous=inputState.graph==='mine'?active?.id:null;
  inputState.graph='mine';startData(currentMap().name);
- const source=mapJobs().filter(availableOnMap).sort((a,b)=>a.created-b.created);
+ const source=mapJobs().filter(availableOnMap).sort(materialOrder);
  for(const job of source){
-  const classification=job.state==='done'?job.result?.classification:null;
-  const folders=job.kind==='note'?['메모']:classification?[classification.course,classification.topic]:['미분류'];
+  const classification=job.result?.classification;
+  const folders=materialFolders(job);
   let parent='';
   for(const name of folders){
    const key=parent+'/intake:'+encodeURIComponent(name);
@@ -36,7 +36,7 @@ function storedDocument(panel,entry){
  if(isNote)bar.append(button('메모 편집',()=>beginEdit(entry),'quiet'));
  bar.append(button('원본 받기',()=>originalDownload(entry),'quiet'),
           button('처리 현황',()=>showScreen('inbox'),'quiet'));
- panel.append(bar);
+ panel.append(bar,materialControls(entry));
  if(!isNote&&entry.history.length){
   const history=element('details','memo-history');history.append(element('summary','','교체 전 원본 '+entry.history.length+'개'));
   for(const past of [...entry.history].reverse())history.append(button('v'+past.revision+' · '+past.name,()=>originalDownload({kind:'file',source:past.source,name:past.name}),'quiet'));
@@ -49,7 +49,7 @@ function storedDocument(panel,entry){
   }else{
    panel.append(button('AI로 분류하기',()=>queueChange(jobs.get(entry.id),{checkpoint:'stored',result:null,summary:null}).catch(()=>{}),'quiet'));
   }
-  if(lectureExtensions.test(entry.name))renderLectureSummary(panel,entry);
+  if(lectureExtensions.test(entry.name))panel.append(button('내용 요약 보기',()=>showScreen('summary',entry.id),'primary'));
  }
  if(entry.result?.onlySource){panel.append(element('p','status','원본 파일을 보관했습니다.'));return;}
  const preview=isNote?entry.body:entry.result?.preview||'';
@@ -69,14 +69,14 @@ function showScreen(name,docId){
  const wasMap=inputState.screen==='map';
  inputState.screen=name;
  const showMap=name==='map';
- graphScreen.hidden=!showMap;inboxScreen.hidden=showMap;
+ graphScreen.hidden=!showMap;inboxScreen.hidden=name!=='inbox';$('[data-screen="summary"]').hidden=name!=='summary';
  root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
  if(showMap){
   const hasArchive=mapJobs().some(availableOnMap);
   if(docId||(hasArchive&&archiveDirty&&inputState.graph!=='folder'))mapFromJobs();
   if(!wasMap)resize();
   if(docId)openNode('job:'+docId);
- }else{setSpin(false);renderJobs();}
+ }else{setSpin(false);if(name==='summary')renderSummaryTab(docId);else renderJobs();}
 }
 function formatJobTime(time){return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(time);}
 function jobType(entry){
@@ -94,8 +94,9 @@ function makeJobRow(entry){
  head.append(badge,labels,pill);wrap.append(head);
  let detail='';
  if(entry.state==='done')detail=entry.result.classification?'AI 분류 완료 · '+entry.result.classification.course+' / '+entry.result.classification.topic:entry.result.onlySource?'원본 파일 보관 완료':'본문 '+entry.result.lines.toLocaleString('ko-KR')+'줄 정리 완료';
+ else if(entry.state==='paused'||entry.state==='cancelled')detail=entry.error;
  else if(entry.state==='failed')detail=entry.checkpoint==='stored'?'원본 보관 완료 · 내용 정리 실패':'원본 보관 실패';
- else detail=entry.state==='queued'?'처리 순서를 기다리고 있습니다.':entry.state==='storing'?'원본을 보관하고 있습니다.':entry.state==='stored'?'AI 분류를 기다리고 있습니다.':entry.kind==='file'?'ChatGPT가 과목과 주제를 분류하고 있습니다.':'메모를 정리하고 있습니다.';
+ else detail=entry.state==='queued'?'처리 순서를 기다리고 있습니다.':entry.state==='storing'?'원본을 보관하고 있습니다.':entry.state==='stored'?'AI 분류를 기다리고 있습니다.':entry.kind==='file'?(entry.checkpoint==='classified'?'ChatGPT가 요약을 생성하고 있습니다.':'본문·이미지를 읽고 과목과 주제를 분류하고 있습니다.'):'메모를 정리하고 있습니다.';
  const status=element('div','job-stage',detail);
  if(entry.state!=='done'){
   const bars=element('span','stage-bars');bars.setAttribute('aria-hidden','true');
@@ -104,6 +105,10 @@ function makeJobRow(entry){
   status.prepend(bars);
  }
  if(entry.attempt>1)status.append(' · '+entry.attempt+'번째 시도');
+ if(group==='working'){
+  ops.append(button('중지',()=>stopJob(entry.id),'quiet'),button('취소',()=>stopJob(entry.id,'cancelled'),'quiet danger'));
+ }
+ if(entry.state==='paused')ops.append(button('재개',()=>resumeJob(entry.id).catch(e=>announceJob(errorReason(e))),'quiet'),button('취소',()=>stopJob(entry.id,'cancelled'),'quiet danger'));
  if(entry.state==='failed'){
   const again=button('다시 시도',()=>retry(entry.id),'quiet retry');again.disabled=pendingChanges.has(entry.id);ops.append(again);
   if(entry.kind==='file'){
@@ -112,8 +117,8 @@ function makeJobRow(entry){
   }
  }
  if(entry.kind==='note'&&group!=='working')ops.append(button('편집',()=>beginEdit(entry),'quiet'));
- if(entry.state==='done')ops.append(button(entry.kind==='file'?'지도에서 요약 보기':'지도에서 열기',()=>showScreen('map',entry.id),'quiet'));
- lower.append(status,ops);wrap.append(lower);
+ if(entry.state==='done')ops.append(button(entry.kind==='file'?'내용 요약 보기':'지도에서 열기',()=>showScreen(entry.kind==='file'?'summary':'map',entry.id),'quiet'));
+ lower.append(status,ops);wrap.append(lower,materialControls(entry));
  if(entry.error)wrap.append(element('p','job-error',entry.error));
  const steps=element('details','job-steps');steps.append(element('summary','','처리 단계'));
  const timeline=element('ol');
@@ -126,7 +131,7 @@ function makeJobRow(entry){
 function renderJobs(){
  renderMapControls();
  const list=jobUi('list'),all=mapJobs().sort((a,b)=>b.updated-a.updated||b.created-a.created);
- const counts={all:all.length,working:0,done:0,failed:0};
+ const counts={all:all.length,working:0,done:0,failed:0,paused:0,cancelled:0};
  for(const entry of all)counts[jobGroup(entry)]++;
  root.querySelectorAll('[data-filter]').forEach(b=>{
   const key=b.dataset.filter;b.querySelector('strong').textContent=String(counts[key]);b.setAttribute('aria-pressed',String(key===inputState.filter));
@@ -143,7 +148,7 @@ function renderJobs(){
  list.querySelectorAll('.queue-empty,.more-rows').forEach(e=>e.remove());
  if(!items.length){
   const empty=element('div','queue-empty'),glyph=element('div','empty-icon');glyph.append(icon(inputState.filter==='failed'?'check':'layers'));
-  const emptyTitle={all:'아직 추가한 자료가 없습니다',working:'처리 중인 자료가 없습니다',done:'완료된 자료가 없습니다',failed:'실패한 자료가 없습니다'};
+  const emptyTitle={all:'아직 추가한 자료가 없습니다',working:'처리 중인 자료가 없습니다',done:'완료된 자료가 없습니다',failed:'실패한 자료가 없습니다',paused:'중지한 자료가 없습니다',cancelled:'취소한 자료가 없습니다'};
   empty.append(glyph,element('strong','',emptyTitle[inputState.filter]));
   if(!all.length)empty.append(element('p','','파일을 놓거나 빠른 메모로 첫 자료를 추가하세요.'));
   list.append(empty);return;
@@ -167,8 +172,12 @@ function beginEdit(entry){
 }
 function setFilter(filter){inputState.filter=filter;rowLimit=40;renderJobs();}
 function wireIntake(){
- wireMapLibrary();
- action('upload-lectures').onclick=()=>filePicker.click();
+ wireMapLibrary();wireMaterialActions();
+ action('pause-all').onclick=()=>Promise.all(mapJobs().filter(j=>jobGroup(j)==='working').map(j=>stopJob(j.id)));
+ action('cancel-all').onclick=()=>Promise.all(mapJobs().filter(j=>['working','paused'].includes(jobGroup(j))).map(j=>stopJob(j.id,'cancelled')));
+ action('resume-all').onclick=async()=>{for(const entry of mapJobs().filter(j=>j.state==='paused'))await resumeJob(entry.id);};
+ $('[data-summary="select"]').onchange=e=>renderSummaryTab(e.target.value);
+ action('upload-lectures').onclick=()=>{showScreen('inbox');$('.intake-tools').scrollIntoView({block:'start'});$('[data-upload-ocr]').focus();};
  action('check-ai').onclick=checkAiConnection;
  void checkAiConnection();
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showScreen(b.dataset.view));

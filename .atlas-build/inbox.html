@@ -5,17 +5,23 @@
   <button type="button" data-filter="working" aria-pressed="false"><span><i class="phase-dot working"></i>대기·처리 중</span><strong>0</strong></button>
   <button type="button" data-filter="done" aria-pressed="false"><span><i class="phase-dot done"></i>완료</span><strong>0</strong></button>
   <button type="button" data-filter="failed" aria-pressed="false"><span><i class="phase-dot failed"></i>실패</span><strong>0</strong></button>
+  <button type="button" data-filter="paused" aria-pressed="false"><span>중지됨</span><strong>0</strong></button>
+  <button type="button" data-filter="cancelled" aria-pressed="false"><span>취소됨</span><strong>0</strong></button>
 </div>
+<div class="archive-actions"><button type="button" class="quiet" data-action="pause-all">이 지도 처리 중지</button><button type="button" class="quiet" data-action="resume-all">중지한 처리 재개</button><button type="button" class="quiet danger" data-action="cancel-all">이 지도 처리 취소</button></div>
 <p class="store-hint" data-job-ui="storage" role="status" hidden></p>
 <div class="intake-layout">
 <section class="queue-box" aria-labelledby="queue-title"><div class="box-title"><div><h2 id="queue-title">처리 목록</h2><span data-job-ui="count"></span></div><button class="quiet retry-all" data-action="retry-all" type="button" hidden>실패 항목 모두 재시도</button></div>
 <div class="queue-list" data-job-ui="list"></div></section>
 <aside class="intake-tools" aria-label="자료 추가">
-<section class="input-card"><div class="tool-heading"><span class="tool-icon" data-icon="upload"></span><h2>강의자료 업로드</h2></div>
+<section class="input-card"><div class="tool-heading"><span class="tool-icon" data-icon="upload"></span><h2>파일 업로드</h2></div>
+<label class="upload-setting">이미지 글자 인식<select data-upload-ocr><option value="on">OCR 사용 (최대 5분 · 99개)</option><option value="off">OCR 사용 안 함</option></select></label>
+<label class="upload-setting">처리 범위<select data-upload-summary><option value="later">지도에만 반영 · 요약은 나중에</option><option value="now">지도 반영 + 요약 생성</option></select></label>
+<p class="input-help">선택한 옵션은 새로 추가하는 파일에 적용됩니다. 중지한 작업은 재개할 수 있으며 취소해도 원본은 보관합니다.</p>
 <button type="button" class="drop-target" data-action="pick-files"><span class="drop-icon" data-icon="upload"></span><strong>강의자료를 한 번에 놓으세요</strong><span>클릭해서 여러 파일 선택 · AI 자동 분류</span></button>
-<input type="file" data-input="files" multiple accept=".pdf,.pptx,.docx,.hwpx,.txt,.md,.markdown" hidden>
-<p class="input-help">PDF · PPTX · DOCX · HWPX · TXT · MD<br>파일당 20 MB · 본문 16만 자까지<br>텍스트를 분석합니다. 스캔 PDF는 OCR 후 업로드해 주세요.</p>
-<p class="input-help">본문을 ChatGPT에 보내 과목·주제별로 분류합니다. 지도에서 자료를 클릭하면 요약을 만들고 저장합니다.</p></section>
+<input type="file" data-input="files" multiple accept=".pdf,.pptx,.docx,.hwpx,.txt,.md,.markdown,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" hidden>
+<p class="input-help">PDF · PPTX · DOCX · HWPX · TXT · MD · 이미지<br>한 번에 최대 10개 · 파일당 20 MB · 본문 16만 자까지<br>스캔 PDF와 이미지의 한국어·영어 글자도 자동 인식합니다. OCR은 파일당 최대 99개 이미지/페이지 · 최대 5분까지 지원합니다.</p>
+<p class="input-help">본문을 ChatGPT에 보내 과목·주제별로 분류합니다. 내용 요약 탭에서 자료를 선택하면 요약을 만들고 저장합니다.</p></section>
 <section class="input-card"><div class="tool-heading"><span class="tool-icon lilac" data-icon="pen"></span><h2>빠른 메모</h2></div>
 <form data-note-form="add"><label>제목 <small>선택</small><input data-note="title" placeholder="제목 없이도 저장할 수 있어요"></label>
 <label>내용<textarea data-note="body" rows="4" placeholder="기억해 둘 내용을 적으세요." required></textarea></label>
@@ -27,3 +33,11 @@
 <p class="edit-error" role="alert" data-job-ui="edit-error"></p>
 <div class="memo-foot"><button type="button" class="quiet" data-action="cancel-edit">취소</button><button type="submit" class="primary" data-action="commit-edit">변경 저장</button></div></form></dialog>
 <input type="file" data-input="repair" hidden>
+
+<dialog class="map-modal material-modal" data-material-dialog aria-labelledby="material-title"><form data-material-form>
+<h2 id="material-title" data-material="title">자료 위치 이동</h2><p data-material="name"></p>
+<div data-material="move-fields"><label>대상 지도<select data-material="map"></select></label><label>분류<input data-material="category" maxlength="80" list="material-categories" placeholder="예: 생성형 AI"></label><datalist id="material-categories" data-material="categories"></datalist><label>하위 주제 (선택)<input data-material="topic" maxlength="80" placeholder="예: Transformer"></label><label>분류 안의 순서<select data-material="position"></select></label></div>
+<p data-material="delete-note" hidden>이 자료의 보관된 원본, 요약, 이전 버전을 삭제합니다. 삭제 후에는 복구할 수 없습니다. 컴퓨터의 원래 파일은 삭제하지 않습니다.</p>
+<p class="edit-error" data-material="error" role="alert"></p><div class="map-modal-actions"><button type="button" class="quiet" data-action="cancel-material">취소</button><button type="submit" class="primary" data-action="save-material">이동하기</button></div></form></dialog>
+
+<dialog class="map-modal" data-zip-dialog aria-labelledby="zip-title"><form data-zip-form><h2 id="zip-title">폴더 ZIP 다운로드</h2><p data-zip="map-name"></p><p>현재 지도의 분류 폴더 구조와 원본 파일을 함께 저장합니다. 메모는 TXT 파일로 포함됩니다.</p><label for="zip-filename">파일 이름 (선택)<input id="zip-filename" data-zip="filename" maxlength="100" placeholder="untitled" autocomplete="off"></label><p>이름을 비워 두면 untitled.zip으로 저장됩니다.</p><p data-zip="status" role="status"></p><div class="map-modal-actions"><button type="button" class="quiet" data-action="cancel-zip">닫기</button><button type="submit" class="primary" data-action="download-zip">ZIP 다운로드</button></div></form></dialog>

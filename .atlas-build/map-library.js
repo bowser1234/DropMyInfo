@@ -35,7 +35,7 @@ async function rememberMap(id){
 async function selectMap(id,persist=true){
  if(!mapLibrary.has(id))return;
  selectedMapId=id;inputState.filter='all';rowLimit=40;readVersion++;route=[];
- inputState.graph='mine';mapFromJobs();renderMapControls();renderJobs();mapMessage('');
+ inputState.graph='mine';mapFromJobs();renderMapControls();renderJobs();mapMessage('');if(inputState.screen==='summary')renderSummaryTab();
  if(persist)try{await rememberMap(id);}catch(error){mapMessage('현재 지도로 전환했습니다. '+errorReason(error));}
 }
 async function createMap(rawName){
@@ -64,10 +64,11 @@ function renderEmptyMap(panel){
  const empty=element('div','map-empty');
  empty.append(element('strong','',working?'자료를 정리하고 있습니다':'첫 자료를 추가해 보세요'),
   element('p','',working?'완료된 자료가 이 지도에 표시됩니다.':'강의자료나 메모를 추가하면 이 지도에서 모아 볼 수 있습니다.'),
-  button(working?'처리 현황 보기':'강의자료 업로드',()=>working?showScreen('inbox'):filePicker.click(),'primary'));
+  button(working?'처리 현황 보기':'파일 업로드',()=>working?showScreen('inbox'):filePicker.click(),'primary'));
  panel.append(empty);
 }
 function wireMapLibrary(){
+ wireZipExport();
  const name=$('[data-map="name"]'),form=$('[data-map-form]'),error=$('[data-map="error"]'),save=action('create-map');
  let saving=false;
  action('new-map').onclick=()=>{form.reset();error.textContent='';save.disabled=true;mapDialog.showModal();name.focus();};

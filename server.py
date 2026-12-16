@@ -3,8 +3,11 @@ import argparse
 import base64
 import binascii
 import json
+import os
 from pathlib import Path
 import socket
+import re
+from process_control import current_cancel, request_event, check_cancelled, ProcessingCancelled
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
@@ -13,7 +16,7 @@ from lecture_provider import ProviderError, connection_status, document_text, ge
 ROOT = Path(__file__).resolve().parent
 MAX_FILE = 20 * 1024 * 1024
 MAX_BODY = MAX_FILE * 4 // 3 + 65536
-SUPPORTED = {'.pdf', '.pptx', '.docx', '.hwpx', '.txt', '.md', '.markdown'}
+SUPPORTED = {'.pdf', '.pptx', '.docx', '.hwpx', '.txt', '.md', '.markdown', '.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff'}
 AI_SLOTS = threading.BoundedSemaphore(2)
 
 
@@ -74,7 +77,7 @@ def file_content(payload):
         raise ClientError('올바른 파일 이름이 필요합니다.')
     suffix = Path(name).suffix.lower()
     if suffix not in SUPPORTED:
-        raise ClientError('PDF, PPTX, DOCX, HWPX, TXT, MD 파일을 지원합니다. HWP/PPT는 PDF로 변환해 주세요.')
+        raise ClientError('PDF, PPTX, DOCX, HWPX, TXT, MD, PNG, JPG, WEBP, BMP, TIFF 파일을 지원합니다. HWP/PPT는 PDF로 변환해 주세요.')
     if not isinstance(encoded, str) or len(encoded) > MAX_BODY:
         raise ClientError('파일당 최대 20 MB까지 업로드할 수 있습니다.', 413)
     try:
@@ -84,7 +87,10 @@ def file_content(payload):
     if not data or len(data) > MAX_FILE:
         raise ClientError('빈 파일이거나 20 MB를 초과한 파일입니다.', 413)
     try:
-        text, limitations = document_text(data, suffix)
+        use_ocr = payload.get('use_ocr', True)
+        if not isinstance(use_ocr, bool):
+            raise ClientError('OCR 옵션이 올바르지 않습니다.')
+        text, limitations = document_text(data, suffix, use_ocr=use_ocr)
     except ProviderError as error:
         raise ClientError(str(error)) from error
     return {'name': name, 'text': text, 'extraction_limitations': limitations}
@@ -154,6 +160,9 @@ class Handler(BaseHTTPRequestHandler):
     def local_request(self):
         port = self.server.server_address[1]
         hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
+        public_port = os.environ.get('DROPMYINFO_PUBLIC_PORT', '')
+        if public_port.isdigit() and 1 <= int(public_port) <= 65535:
+            hosts.update({f'127.0.0.1:{public_port}', f'localhost:{public_port}'})
         host = self.headers.get('Host', '')
         origin = self.headers.get('Origin')
         return host in hosts and (origin is None or origin == 'http://' + host)
@@ -163,7 +172,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(403, {'error': '이 서버는 로컬 화면에서만 사용할 수 있습니다.'})
             return
         path = urlsplit(self.path).path
-        if path == '/api/health':
+        if path == '/api/ready':
+            self.reply(200, {'ready': True})
+        elif path == '/api/health':
             self.reply(200, connection_status())
         elif path in {'/', '/dropmyinfo-preview.html', '/dropmyinfo-map.html'}:
             name = 'dropmyinfo-preview.html' if path == '/' else path[1:]
@@ -175,10 +186,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_request():
             self.reply(403, {'error': '이 서버는 로컬 화면에서만 사용할 수 있습니다.'})
             return
-        if self.path not in {'/api/classify', '/api/summarize'}:
+        if self.path not in {'/api/classify', '/api/summarize', '/api/cancel'}:
             self.reply(404, {'error': '요청 경로를 찾을 수 없습니다.'})
             return
         acquired = False
+        context_token = None
         try:
             if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                 raise ClientError('JSON 요청이 필요합니다.', 415)
@@ -195,15 +207,31 @@ class Handler(BaseHTTPRequestHandler):
                 raise ClientError('요청 데이터를 읽을 수 없습니다.') from error
             if not isinstance(payload, dict):
                 raise ClientError('요청 데이터가 올바르지 않습니다.')
+            token = payload.get('request_id')
+            if token is not None and (not isinstance(token, str) or not re.fullmatch(r'[a-zA-Z0-9-]{20,80}', token)):
+                raise ClientError('요청 식별자가 올바르지 않습니다.')
+            if self.path == '/api/cancel':
+                if token is None:
+                    raise ClientError('취소할 요청 식별자가 필요합니다.')
+                request_event(token, cancel=True)
+                self.reply(200, {'cancelled': True})
+                return
+            if token:
+                context_token = current_cancel.set(request_event(token))
+            check_cancelled()
             acquired = AI_SLOTS.acquire(blocking=False)
             if not acquired:
                 raise ClientError('다른 자료를 분석하고 있습니다. 잠시 후 다시 시도해 주세요.', 429)
             self.reply(200, analyze(payload, 'classify' if self.path.endswith('classify') else 'summarize'))
+        except ProcessingCancelled:
+            self.reply(409, {'error': '처리를 중지했습니다.'})
         except ClientError as error:
             self.reply(error.status, {'error': str(error)})
         except Exception:
             self.reply(500, {'error': '자료를 처리하지 못했습니다. 다시 시도해 주세요.'})
         finally:
+            if context_token is not None:
+                current_cancel.reset(context_token)
             if acquired:
                 AI_SLOTS.release()
 
@@ -211,8 +239,9 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8000)
+    parser.add_argument('--host', choices=['127.0.0.1', '0.0.0.0'], default='127.0.0.1')
     args = parser.parse_args()
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f'DropMyInfo: http://127.0.0.1:{args.port}', flush=True)
     print(connection_status()['message'], flush=True)
     try:

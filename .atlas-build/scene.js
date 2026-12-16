@@ -84,8 +84,9 @@ function label(p,boxes){
  const tw=ctx.measureText(title).width,tx=clamp(p.x-tw/2,6,Math.max(6,w-tw-6)),ty=p.y+clamp(p.r,2,155)+ (major?23:17);
  if(ty>h-3||ty<14||boxes.some(b=>tx<b.x+b.w+5&&tx+tw+5>b.x&&ty-14<b.y+5&&ty+5>b.y-14))return;
  const box={x:tx,y:ty,w:tw};p.box=box;boxes.push(box);
- ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#162024';ctx.strokeText(title,tx,ty);ctx.fillStyle=major?'#f4f6ef':n.color;ctx.fillText(title,tx,ty);
+ ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=root.dataset?.theme==='light'?'#f4f7f5':'#162024';ctx.strokeText(title,tx,ty);ctx.fillStyle=root.dataset?.theme==='light'?(major?'#182c25':'#344e43'):(major?'#f4f6ef':n.color);ctx.fillText(title,tx,ty);
 }
+root.addEventListener('themechange',()=>schedule());
 function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
 function draw(now){
  frame=0;const dt=lastTime?Math.min(50,now-lastTime):0;lastTime=now;

@@ -49,3 +49,16 @@
 @media(max-width:1540px){#drop-map .map-library{margin-inline:clamp(16px,3.8vw,65px)}}
 @media(max-width:850px){#drop-map .map-library{margin-inline:16px}}
 @media(max-width:480px){#drop-map .map-library{padding:14px}#drop-map .map-library-row{align-items:stretch;flex-direction:column;gap:10px}#drop-map .map-library-row>.primary{align-self:flex-end;min-height:38px}#drop-map .map-modal{padding:20px}}
+
+#drop-map .summary-workspace{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:20px;align-items:start}#drop-map .summary-workspace label{display:block;margin-bottom:12px;color:var(--sub);font-size:14px}#drop-map .summary-document{padding:28px 32px;min-height:350px}#drop-map .summary-document h2{font-size:24px;overflow-wrap:anywhere}#drop-map .summary-document .summary-overview,#drop-map .summary-document .summary-list{font-size:16px;line-height:1.9}#drop-map .summary-document .lecture-summary h3{margin:24px 0 12px;color:var(--lime)}
+@media(max-width:680px){#drop-map .summary-workspace{grid-template-columns:minmax(0,1fr)}#drop-map .summary-document{padding:20px}.summary-screen{min-width:0}}
+
+#drop-map .material-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#drop-map .material-actions button{font-size:12px;padding:6px 9px}#drop-map .danger{color:#ffb6a5;border-color:#724a41}#drop-map .material-modal [data-material=name]{overflow-wrap:anywhere}#drop-map .material-modal label{margin-top:14px}
+
+#drop-map [data-action=export-zip]{white-space:nowrap;min-height:42px}#drop-map [data-zip=status]:not(:empty){margin-top:14px;color:var(--lime)}#drop-map [data-zip=map-name]{overflow-wrap:anywhere;margin-bottom:10px}@media(max-width:720px){#drop-map .map-library-row{flex-wrap:wrap}#drop-map .map-selector{flex-basis:100%;max-width:none}}
+
+#drop-map .upload-setting{display:grid;gap:6px;margin-bottom:12px;color:var(--sub);font-size:14px}
+#drop-map .input-help+.drop-target{margin-top:12px}
+#drop-map .pipeline-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+#drop-map .paused,#drop-map .cancelled{color:var(--sub)}
+@media(max-width:680px){#drop-map .pipeline-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}

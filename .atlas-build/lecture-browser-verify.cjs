@@ -49,6 +49,7 @@ async function shot(name){await js('new Promise(resolve=>requestAnimationFrame((
  await js("document.querySelector('.details .item').click()");
  await until("document.querySelector('.details .item')");
  await js("document.querySelector('.details .item').click()");
+ await js("[...document.querySelectorAll('.details button')].find(b=>b.innerText==='내용 요약 보기').click()");
  await until("document.querySelector('.summary-overview')?.innerText.length>5");
  if(await js("document.querySelector('.summary-overview').innerText")!==summary)throw Error('Cached summary changed after reload');
  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});

@@ -51,9 +51,9 @@ function storage(){
 }
 function boot(db){
  const root=dom(),doc={activeElement:null,getElementById:()=>root,createElement:t=>new Element(t),createTextNode:s=>{const n=new Element('text');n.textContent=s;return n;}};
- const env={document:doc,console:{warn(){},log(){},error(){}},crypto:globalThis.crypto,structuredClone,TextDecoder,DOMException,Blob,File,URL,performance,Date,Intl,requestAnimationFrame:()=>1,matchMedia:()=>({matches:true}),ResizeObserver:class{observe(){}},setTimeout,clearTimeout,indexedDB:db,fetch:mockFetch,btoa,AbortSignal,location:{hash:'',protocol:'http:'}};
+ const env={document:doc,console:{warn(){},log(){},error(){}},crypto:globalThis.crypto,structuredClone,TextDecoder,DOMException,Blob,File,URL,performance,Date,Intl,requestAnimationFrame:()=>1,matchMedia:()=>({matches:true}),ResizeObserver:class{observe(){}},setTimeout,clearTimeout,indexedDB:db,fetch:mockFetch,btoa,AbortSignal,AbortController,location:{hash:'',protocol:'http:'}};
  env.window=env;env.self=env;
- const expose='globalThis.testApp={jobs,ready:storeReady,get active(){return active;},get nodes(){return nodes;},get busy(){return draining;},showScreen,renderJobs,retry,inputState,editMemo,queueChange,summaryTasks,summarizeLecture,mapLibrary,selectMap,createMap,mapJobs,get selectedMapId(){return selectedMapId;}};';
+ const expose='globalThis.testApp={jobs,ready:storeReady,get active(){return active;},get nodes(){return nodes;},get busy(){return draining;},showScreen,renderJobs,retry,inputState,editMemo,queueChange,summaryTasks,summarizeLecture,mapLibrary,selectMap,createMap,mapJobs,moveMaterial,reorderMaterial,deleteMaterial,materialSiblings,saveMaterialChanges,stopJob,resumeJob,stopSummary,acceptFiles,get selectedMapId(){return selectedMapId;}};';
  vm.runInNewContext(js.replace(/\}\)\(\);\s*$/,()=>expose+'})();'),env);
  const api=env.testApp;return {root,api,q:s=>root.querySelector(s),async settle(){await api.ready;for(let i=0;i<100;i++){await pause();if(!api.busy&&![...api.summaryTasks.values()].some(t=>t.state==='loading')){api.renderJobs();return;}}throw Error('jobs did not settle');}};
 }
@@ -84,15 +84,16 @@ function boot(db){
  const fixed=u.api.jobs.get(failed.id);assert.equal(fixed.state,'done');assert.equal(fixed.attempt,3);assert.equal(fixed.history[0].name,bad.name);assert.equal(u.api.jobs.size,4);
  await u.api.retry(failed.id);assert.equal(u.api.jobs.get(failed.id).attempt,3);
  u.api.showScreen('map',md.id);assert.equal(u.api.active.jobId,md.id);assert.equal(u.q('.saved-body').textContent,md.result.preview);
- await u.settle();
+ assert.equal(u.q('.details').querySelector('.lecture-summary'),null);
+ u.api.showScreen('summary',md.id);await u.settle();assert.equal(u.q('[data-screen="map"]').hidden,true);assert.equal(u.q('[data-screen="summary"]').hidden,false);
  assert.equal(u.api.jobs.get(md.id).summary.overview,summary.overview);
  assert(u.q('.lecture-summary').textContent.includes('강의 요약 <img src=x>'));
  assert(!u.q('.lecture-summary').querySelector('img'));
  assert([...u.api.nodes.values()].some(n=>n.title==='생성형 AI'));
  const summaryCount=requests.filter(x=>x==='/api/summarize').length;
- u.api.showScreen('map',note.id);u.api.showScreen('map',md.id);await u.settle();
+ u.api.showScreen('map',note.id);u.api.showScreen('summary',md.id);await u.settle();
  assert.equal(requests.filter(x=>x==='/api/summarize').length,summaryCount);
- summaryFailure=true;u.api.showScreen('map',fixed.id);await u.settle();
+ summaryFailure=true;u.api.showScreen('summary',fixed.id);await u.settle();
  assert(u.q('.lecture-summary').textContent.includes('사용 한도 초과'));
  summaryFailure=false;u.q('.lecture-summary').querySelector('button').click();await u.settle();
  assert.equal(u.api.jobs.get(fixed.id).summary.revision,fixed.revision);
@@ -136,6 +137,52 @@ function boot(db){
  const reloadedMaps=boot(mapsDb);await reloadedMaps.settle();assert.equal(reloadedMaps.api.selectedMapId,createdId);assert.equal(reloadedMaps.api.mapJobs().length,2);
  mapsDb.state.fail=true;await assert.rejects(()=>multi.api.createMap('저장 실패'));assert.equal(multi.api.mapLibrary.size,2);assert.equal(multi.api.selectedMapId,createdId);mapsDb.state.fail=false;
  await reloadedMaps.api.selectMap('default');assert(reloadedMaps.api.nodes.has('job:'+legacy.id));
+ // Manual placement, ordering and deletion must persist without losing originals or summaries.
+ const fileToMove=[...multi.api.jobs.values()].find(j=>j.name==='새강의.txt');
+ await multi.api.moveMaterial(fileToMove.id,'default','직접 분류','복습','last');
+ assert.equal(multi.api.jobs.get(fileToMove.id).mapId,'default');
+ assert.equal(multi.api.jobs.get(fileToMove.id).source.size,fileToMove.source.size);
+ await multi.api.moveMaterial(legacy.id,'default','직접 분류','복습','last');
+ assert.equal(multi.api.materialSiblings(multi.api.jobs.get(legacy.id))[0].id,fileToMove.id);
+ await multi.api.reorderMaterial(legacy.id,-1);
+ assert.equal(multi.api.materialSiblings(multi.api.jobs.get(legacy.id))[0].id,legacy.id);
+ const movedReload=boot(mapsDb);await movedReload.settle();
+ assert.equal(movedReload.api.materialSiblings(movedReload.api.jobs.get(legacy.id))[0].id,legacy.id);
+ assert.deepEqual([...movedReload.api.jobs.get(legacy.id).manualFolders],['직접 분류','복습']);
+ mapsDb.state.fail=true;await assert.rejects(()=>multi.api.deleteMaterial(legacy.id));assert(multi.api.jobs.has(legacy.id));mapsDb.state.fail=false;
+ const beforeDelete=multi.api.jobs.get(legacy.id);await multi.api.deleteMaterial(legacy.id);
+ assert(!multi.api.jobs.has(legacy.id));assert(mapsDb.records.get(legacy.id).deleted);
+ assert.equal(mapsDb.records.get(legacy.id).source,undefined);assert.equal(mapsDb.records.get(legacy.id).summary,undefined);
+ await assert.rejects(()=>multi.api.saveMaterialChanges([[beforeDelete,{order:99}]]));
+ const deletedReload=boot(mapsDb);await deletedReload.settle();assert(!deletedReload.api.jobs.has(legacy.id));assert(deletedReload.api.jobs.has(fileToMove.id));
+ // Processing choices, pause/resume, queued cancellation, and late-result suppression.
+ const processingDb=storage(),processing=boot(processingDb);await processing.settle();
+ processing.q('[data-upload-ocr]').value='off';processing.q('[data-upload-summary]').value='later';
+ const beforeOptions=requestDetails.length;
+ const [mapOnly]=processing.api.acceptFiles([new File(['text'],'map-only.txt')]);await processing.settle();
+ assert.equal(processing.api.jobs.get(mapOnly.id).summary,undefined);
+ assert.equal(requestDetails[beforeOptions].use_ocr,false);
+ assert.equal(requestDetails.length,beforeOptions+1);
+ processing.q('[data-upload-summary]').value='now';
+ const [withSummary]=processing.api.acceptFiles([new File(['text'],'with-summary.txt')]);await processing.settle();
+ assert.equal(processing.api.jobs.get(withSummary.id).summary.overview,summary.overview);
+ processing.q('[data-upload-summary]').value='later';
+ let releasePause;classifyGate=new Promise(resolve=>{releasePause=resolve;});
+ const [toPause,toCancel]=processing.api.acceptFiles([new File(['text'],'pause.txt'),new File(['text'],'cancel.txt')]);
+ for(let i=0;i<12;i++)await pause();
+ await processing.api.stopJob(toPause.id);
+ await processing.api.stopJob(toCancel.id,'cancelled');
+ releasePause();classifyGate=null;await processing.settle();
+ assert.equal(processing.api.jobs.get(toPause.id).state,'paused');
+ assert.equal(processing.api.jobs.get(toPause.id).result,undefined);
+ assert.equal(processing.api.jobs.get(toCancel.id).state,'cancelled');
+ assert(!requestDetails.some(r=>r.name==='cancel.txt'));
+ const pausedReload=boot(processingDb);await pausedReload.settle();
+ assert.equal(pausedReload.api.jobs.get(toPause.id).state,'paused');
+ await pausedReload.api.resumeJob(toPause.id);await pausedReload.settle();
+ assert.equal(pausedReload.api.jobs.get(toPause.id).state,'done');
+ assert.equal(pausedReload.api.jobs.get(toCancel.id).state,'cancelled');
+ console.log('PASS: OCR option, map-only, automatic summary, active pause, queued cancel, late-result suppression, paused reload and resume.');
  const session=boot(undefined);await session.settle();assert.equal(session.q('[data-job-ui="storage"]').hidden,false);
  await session.api.createMap('임시 지도');assert.equal(session.api.mapLibrary.size,2);
  console.log('PASS: map creation, map isolation, in-flight upload ownership, legacy records, selected-map persistence, duplicate/invalid names, map storage failure, AI classification, summary on click, cached summary, literal AI output, summary failure/retry, invalid file isolation, controls, quick memo, edit history, graph, Markdown drop, literal HTML, mixed batch, per-item failure, retry and replacement, reload, interrupted job, quota recovery, stale edit, no-DB notice.');

@@ -1,0 +1,11 @@
+# Only application runtime files enter the build context; never credentials or user documents.
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!server.py
+!lecture_provider.py
+!dropmyinfo-map.html
+!dropmyinfo-preview.html
+!document_ocr.py
+!process_control.py

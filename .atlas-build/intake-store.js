@@ -2,15 +2,15 @@
 const jobs = new Map();
 const inputState = { db: null, filter: 'all', screen: 'map', graph: 'sample', editing: null, replacing: null };
 const makeId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-const stageNames = { queued: '접수 대기', storing: '원본 보관 중', stored: '원본 보관 완료', processing: '내용 정리 중', done: '완료', failed: '실패' };
-const jobGroup = job => job.state === 'failed' || job.state === 'done' ? job.state : 'working';
+const stageNames = { queued: '접수 대기', storing: '원본 보관 중', stored: '원본 보관 완료', processing: '내용 정리 중', done: '완료', failed: '실패', paused:'중지됨', cancelled:'취소됨' };
+const jobGroup = job => ['failed','done','paused','cancelled'].includes(job.state) ? job.state : 'working';
 const jobUi = key => $('[data-job-ui="'+key+'"]');
 const noteInput = key => $('[data-note="'+key+'"]');
 let storeReady, draining = false, renderTicket = 0, archiveDirty = true;
-function displayJobs(){if(!renderTicket)renderTicket=requestAnimationFrame(()=>{renderTicket=0;renderJobs();});}
+function displayJobs(){if(!renderTicket)renderTicket=requestAnimationFrame(()=>{renderTicket=0;renderJobs();if(inputState.screen==='summary')renderSummaryTab();});}
 function announceJob(message){jobUi('message').textContent=message;}
 function storeWarning(message){const note=jobUi('storage');note.textContent=message;note.hidden=!message;}
-function keepRecord(job){jobs.set(job.id,job);archiveDirty=true;displayJobs();return job;}
+function keepRecord(job){if(job.deleted)jobs.delete(job.id);else jobs.set(job.id,job);archiveDirty=true;displayJobs();return job;}
 function openStorage(){
  return new Promise((resolve,reject)=>{
   if(!window.indexedDB){reject(new Error('unavailable'));return;}
@@ -66,7 +66,13 @@ function createMemo(title,body){
  drain();return entry;
 }
 function acceptFiles(fileList){
- const entries=Array.from(fileList,file=>keepRecord(newJob('file',{name:file.name,source:file,size:file.size,mime:file.type||'',path:file.webkitRelativePath||file.name})));
+ const files=Array.from(fileList);
+ if(files.length>10){
+  const message='한 번에 최대 10개 파일까지 업로드할 수 있습니다. 현재 '+files.length+'개를 선택했습니다. 10개 이하로 나누어 올려 주세요.';
+  announceJob(message);window.alert(message);return [];
+ }
+ const useOCR=$('[data-upload-ocr]')?.value!=='off',autoSummary=$('[data-upload-summary]')?.value==='now';
+ const entries=files.map(file=>keepRecord(newJob('file',{useOCR,autoSummary,name:file.name,source:file,size:file.size,mime:file.type||'',path:file.webkitRelativePath||file.name})));
  if(entries.length){announceJob(entries.length+'개 파일을 접수했습니다.');drain();}
  return entries;
 }
@@ -103,32 +109,62 @@ async function organize(entry){
  const classification=await requestLectureAI(entry,'classify');
  return {...text,classification};
 }
-async function runJob(initial){
- let entry=initial;
+const jobStops=new Map(),runningJobs=new Set();
+async function stopJob(id,state='paused'){
+ const entry=jobs.get(id);if(!entry||!['working','paused'].includes(jobGroup(entry)))return;
+ jobStops.set(id,state);
  try{
+  await cancelAI(id);
+  if(!runningJobs.has(id)){
+   const current=jobs.get(id);
+   if(current)await commit(current,{state,error:state==='paused'?'중지했습니다. 재개하면 중단된 단계를 다시 처리합니다.':'취소했습니다. 원본과 완료된 분류는 보관합니다.'});
+   jobStops.delete(id);
+  }
+ }catch(error){announceJob(errorReason(error));}
+ displayJobs();
+}
+async function resumeJob(id){
+ const entry=jobs.get(id);if(!entry||entry.state!=='paused'||runningJobs.has(id))return;
+ jobStops.delete(id);await queueChange(entry,{});
+}
+async function runJob(initial){
+ let entry=initial;runningJobs.add(entry.id);
+ const check=()=>{if(jobStops.has(entry.id))throw new Error('처리를 중지했습니다.');};
+ try{
+  check();
   if(entry.checkpoint==='queued'){
-   // This transient label does not imply the original has already been written.
    keepRecord({...entry,state:'storing'});
    entry=await commit(entry,{state:'stored',checkpoint:'stored',storedAt:Date.now(),error:''});
   }
-  entry=await commit(entry,{state:'processing',error:''});
-  const result=await organize(entry);
-  await commit(entry,{state:'done',checkpoint:'done',finishedAt:Date.now(),result,error:''});
+  check();entry=await commit(entry,{state:'processing',error:''});
+  let result=entry.result;
+  if(entry.checkpoint!=='classified'){
+   result=await organize(entry);check();
+   entry=await commit(entry,{result,checkpoint:'classified'});
+  }
+  check();
+  let summary=entry.summary;
+  if(entry.kind==='file'&&entry.autoSummary&&summary?.revision!==entry.revision){
+   const generated=await requestLectureAI(entry,'summarize');check();
+   summary={...generated,revision:entry.revision,generatedAt:Date.now()};
+  }
+  check();await commit(entry,{state:'done',checkpoint:'done',finishedAt:Date.now(),result,summary,error:''});
  }catch(error){
   if(error instanceof JobConflict){if(error.current)keepRecord(error.current);return;}
-  const failure={state:'failed',error:errorReason(error),checkpoint:entry.checkpoint};
+  const stopped=jobStops.get(entry.id);
+  const failure={state:stopped||'failed',error:stopped==='paused'?'중지했습니다. 재개하면 중단된 단계를 다시 처리합니다.':stopped==='cancelled'?'취소했습니다. 원본과 완료된 분류는 보관합니다.':errorReason(error),checkpoint:entry.checkpoint};
   try{await commit(entry,failure);}catch(writeError){
    if(writeError instanceof JobConflict&&writeError.current)keepRecord(writeError.current);
    else keepRecord({...entry,...failure,error:failure.error+' 이 탭을 닫기 전에 다시 시도하세요.'});
   }
- }
+ }finally{runningJobs.delete(entry.id);jobStops.delete(entry.id);displayJobs();}
 }
 async function drain(){
  if(draining)return;draining=true;
  try{
   await storeReady;
   for(;;){
-   const entry=Array.from(jobs.values()).find(j=>jobGroup(j)==='working');
+   const entry=Array.from(jobs.values()).find(j=>jobGroup(j)==='working'&&!jobStops.has(j.id));
    if(!entry)break;
    await runJob(entry);
   }

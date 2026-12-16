@@ -73,8 +73,33 @@ class ExtractionTests(unittest.TestCase):
         self.assertIn('Transformer lecture', text); self.assertTrue(warning)
         blank = PdfWriter(); blank.add_blank_page(width=100, height=100)
         out = io.BytesIO(); blank.write(out)
-        with self.assertRaisesRegex(provider.ProviderError, 'OCR'):
+        with patch('lecture_provider.OCRReader.pdf_page', return_value=''), self.assertRaisesRegex(provider.ProviderError, '읽지 못'):
             provider.document_text(out.getvalue(), '.pdf')
+
+    @patch('lecture_provider.OCRReader.image', return_value='이미지 강의 내용')
+    def test_images_and_office_ocr(self, recognize):
+        for ext in ('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tiff'):
+            self.assertIn('이미지 강의', server.file_content(upload('image' + ext, b'image'))['text'])
+        for ext, body, image in (('.docx', 'word/document.xml', 'word/media/image1.png'),
+                                 ('.pptx', 'ppt/slides/slide1.xml', 'ppt/media/image1.png'),
+                                 ('.hwpx', 'Contents/section0.xml', 'BinData/image1.png')):
+            text, _ = provider.document_text(zip_document({body: '<doc><t>본문</t></doc>', image: b'image'}), ext)
+            self.assertIn('본문', text)
+            self.assertIn('이미지 강의', text)
+
+    @patch('lecture_provider.OCRReader.pdf_page', return_value='스캔 강의 본문')
+    def test_scanned_pdf_ocr(self, recognize):
+        from pypdf import PdfWriter
+        writer = PdfWriter(); writer.add_blank_page(width=100, height=100)
+        out = io.BytesIO(); writer.write(out)
+        self.assertIn('스캔 강의 본문', provider.document_text(out.getvalue(), '.pdf')[0])
+        recognize.assert_called_once_with(out.getvalue(), 1)
+
+    def test_office_ocr_limit(self):
+        files = {'word/document.xml': '<doc><t>본문</t></doc>'}
+        files.update({f'word/media/image{i}.png': b'image' for i in range(100)})
+        with self.assertRaisesRegex(provider.ProviderError, '너무 많'):
+            provider.document_text(zip_document(files), '.docx')
 
 
 class AnalysisTests(unittest.TestCase):
@@ -107,6 +132,16 @@ class AnalysisTests(unittest.TestCase):
 
 
 class SubscriptionTests(unittest.TestCase):
+    @patch.dict(os.environ, {'DROPMYINFO_CONTAINER': '1'})
+    @patch('lecture_provider.codex_path', return_value='codex')
+    @patch('lecture_provider.subprocess.run')
+    def test_container_login_uses_persistent_file_store(self, run, _):
+        run.return_value = subprocess.CompletedProcess([], 0, '', 'Logged in using ChatGPT')
+        status = provider.connection_status()
+        self.assertTrue(status['configured'])
+        self.assertIn('cli_auth_credentials_store="file"', run.call_args.args[0])
+        self.assertIn('--device-auth', status['login_command'])
+
     @patch('lecture_provider.codex_path', return_value='codex.exe')
     @patch('lecture_provider.subprocess.run')
     def test_chatgpt_auth_only(self, run, _):
@@ -157,7 +192,7 @@ class HTTPTests(unittest.TestCase):
 
     def test_web_page_and_private_paths(self):
         with urlopen(self.base) as response:
-            self.assertIn('강의자료 업로드'.encode(), response.read())
+            self.assertTrue('파일 업로드'.encode() in response.read())
         for path in ('/.env', '/server.py', '/.git/config'):
             with self.assertRaises(HTTPError) as ctx:
                 urlopen(self.base + path)
@@ -181,6 +216,33 @@ class HTTPTests(unittest.TestCase):
             urlopen(request)
         self.assertEqual(ctx.exception.code, 400)
         ctx.exception.close()
+
+    @patch('server.connection_status', side_effect=AssertionError('Readiness must not launch Codex'))
+    def test_container_readiness(self, _):
+        with urlopen(self.base + '/api/ready') as response:
+            self.assertEqual(json.load(response), {'ready': True})
+
+    @patch('server.generate', side_effect=AssertionError('Cancelled request must not reach AI'))
+    def test_cancel_endpoint_before_analysis(self, _):
+        token = 'cancel-before-start-test-123456789'
+        headers = {'Content-Type': 'application/json'}
+        with urlopen(Request(self.base + '/api/cancel', data=json.dumps({'request_id': token}).encode(), headers=headers)) as response:
+            self.assertTrue(json.load(response)['cancelled'])
+        with self.assertRaises(HTTPError) as ctx:
+            urlopen(Request(self.base + '/api/classify', data=json.dumps({**upload(), 'request_id': token}).encode(), headers=headers))
+        self.assertEqual(ctx.exception.code, 409)
+        ctx.exception.close()
+
+    @patch.dict(os.environ, {'DROPMYINFO_PUBLIC_PORT': '8001'})
+    def test_container_forwarded_port_and_origin(self):
+        request = Request(self.base + '/api/ready', headers={'Host': '127.0.0.1:8001', 'Origin': 'http://127.0.0.1:8001'})
+        with urlopen(request) as response:
+            self.assertTrue(json.load(response)['ready'])
+        for headers in ({'Host': 'evil.example:8001'}, {'Host': '127.0.0.1:8001', 'Origin': 'http://evil.example:8001'}):
+            with self.assertRaises(HTTPError) as ctx:
+                urlopen(Request(self.base + '/api/ready', headers=headers))
+            self.assertEqual(ctx.exception.code, 403)
+            ctx.exception.close()
 
 
 if __name__ == '__main__':

@@ -26,9 +26,9 @@ const license=`/*!
  */`;
 const vendor=license+`\nconst THREE=(()=>{const api={};const install=`+moduleBody+`;install({},api,{r(){},d(target,definitions){for(const [name,get] of Object.entries(definitions))Object.defineProperty(target,name,{get});}});return api;})();`;
 const model=read('model.js').replace("'use strict';",()=>"'use strict';\n"+vendor).replace('__SAMPLE__',()=>read('sample.js'));
-const js=[model,read('scene.js'),read('intake-store.js'),read('map-library.js'),read('lecture-ai.js'),read('intake-ui.js'),read('events.js')].join('\n');
+const js=[model,read('scene.js'),read('intake-store.js'),read('map-library.js'),read('material-actions.js'),read('zip-export.js'),read('lecture-ai.js'),read('intake-ui.js'),read('events.js')].join('\n');
 new Function(js);
-const fragment=read('map.html').replace('/* INTAKE_STYLES */',()=>read('inbox.css')).replace('<!-- INTAKE_VIEW -->',()=>read('inbox.html'))+'\n<script>\n'+js.replace(/<\/script/gi,'<\\/script')+'\n</script>\n';
+const fragment=read('map.html').replace('/* INTAKE_STYLES */',()=>read('inbox.css')).replace('/* THEME_STYLES */',()=>read('theme.css')).replace('<!-- INTAKE_VIEW -->',()=>read('inbox.html'))+'\n<script data-theme-init>\n'+read('theme.js')+'\n</script>\n<script>\n'+js.replace(/<\/script/gi,'<\\/script')+'\n</script>\n';
 const page='<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101419"><title>자료 지도 · DropMyInfo</title><style>html,body{margin:0;background:#101419}</style></head><body>\n'+fragment+'</body></html>\n';
 fs.writeFileSync('dropmyinfo-map.html',page);fs.writeFileSync('dropmyinfo-preview.html',page);
 console.log('Built both HTML entries. Three.js r170. '+Buffer.byteLength(page)+' bytes.');

@@ -73,11 +73,52 @@
 @media(max-width:850px){#drop-map .map-library{margin-inline:16px}}
 @media(max-width:480px){#drop-map .map-library{padding:14px}#drop-map .map-library-row{align-items:stretch;flex-direction:column;gap:10px}#drop-map .map-library-row>.primary{align-self:flex-end;min-height:38px}#drop-map .map-modal{padding:20px}}
 
+#drop-map .summary-workspace{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:20px;align-items:start}#drop-map .summary-workspace label{display:block;margin-bottom:12px;color:var(--sub);font-size:14px}#drop-map .summary-document{padding:28px 32px;min-height:350px}#drop-map .summary-document h2{font-size:24px;overflow-wrap:anywhere}#drop-map .summary-document .summary-overview,#drop-map .summary-document .summary-list{font-size:16px;line-height:1.9}#drop-map .summary-document .lecture-summary h3{margin:24px 0 12px;color:var(--lime)}
+@media(max-width:680px){#drop-map .summary-workspace{grid-template-columns:minmax(0,1fr)}#drop-map .summary-document{padding:20px}.summary-screen{min-width:0}}
+
+#drop-map .material-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#drop-map .material-actions button{font-size:12px;padding:6px 9px}#drop-map .danger{color:#ffb6a5;border-color:#724a41}#drop-map .material-modal [data-material=name]{overflow-wrap:anywhere}#drop-map .material-modal label{margin-top:14px}
+
+#drop-map [data-action=export-zip]{white-space:nowrap;min-height:42px}#drop-map [data-zip=status]:not(:empty){margin-top:14px;color:var(--lime)}#drop-map [data-zip=map-name]{overflow-wrap:anywhere;margin-bottom:10px}@media(max-width:720px){#drop-map .map-library-row{flex-wrap:wrap}#drop-map .map-selector{flex-basis:100%;max-width:none}}
+
+#drop-map .upload-setting{display:grid;gap:6px;margin-bottom:12px;color:var(--sub);font-size:14px}
+#drop-map .input-help+.drop-target{margin-top:12px}
+#drop-map .pipeline-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+#drop-map .paused,#drop-map .cancelled{color:var(--sub)}
+@media(max-width:680px){#drop-map .pipeline-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#drop-map .bar-in{flex-wrap:wrap;padding-block:12px}
+#drop-map .theme-picker{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;color:var(--sub)}
+#drop-map .theme-picker select{width:auto;padding:7px 24px 7px 9px;font-size:13px}
+#drop-map[data-theme=light]{--bg:#f4f7f5;--panel:#fff;--line:#cbd6cf;--ink:#1d3027;--sub:#485e52;--dim:#586f61;--lime:#256b3c;color-scheme:light}
+#drop-map[data-theme=light] :is(.bar,.map-toolbar,.legend,.map-card){background:#edf2ee}
+#drop-map[data-theme=light] :is(.action,.quiet,.segment,.iconbtn,.item,.screen-tabs){background:#f6f9f7;color:var(--ink);border-color:var(--line)}
+#drop-map[data-theme=light] :is(.screen-tabs,.pipeline-summary,.quiet) [aria-pressed=true],#drop-map[data-theme=light] .quiet[aria-pressed=true]{background:#dcecdf;color:#205a32}
+#drop-map[data-theme=light] .segment [aria-pressed=true]{background:#256b3c;color:#fff}
+#drop-map[data-theme=light] :is(.primary,.brand-icon){background:#256b3c;color:#fff}
+#drop-map[data-theme=light] button:hover{filter:brightness(.96)}
+#drop-map[data-theme=light] .field{background:radial-gradient(ellipse at 45% 50%,#fff 0%,#eef4ef 48%,#dce8e0 96%)}
+#drop-map[data-theme=light] .map-actions button{background:#ffffffed}
+#drop-map[data-theme=light] :is(input:not([type=file]),textarea,select,.saved-body,blockquote){background:#f6f9f7;color:var(--ink);border-color:var(--line)}
+#drop-map[data-theme=light] :is(.drop-target,.ai-connection,.tool-icon,.job-icon,.empty-icon,.lecture-tag){background:#e7f2e9;color:#245c39;border-color:#a5c6ad}
+#drop-map[data-theme=light] .is-over .drop-target{background:#d3e9d9}
+#drop-map[data-theme=light] :is(.lilac,.job-icon.memo,.status-pill.working){background:#eee8fa;color:#64439a}
+#drop-map[data-theme=light] :is(.working,.summary-loading){color:#64439a}
+#drop-map[data-theme=light] .status-pill{background:#edf2ef}
+#drop-map[data-theme=light] .status-pill.done{background:#e2f0e5;color:#256b3c}
+#drop-map[data-theme=light] .status-pill.failed{background:#fbe5de;color:#a23d27}
+#drop-map[data-theme=light] :is(.failed,.job-error,.edit-error,.map-modal .edit-error,.danger,.job-buttons .retry){color:#a23d27}
+#drop-map[data-theme=light] :is(.needs-review,.summary-limit,.store-hint){background:#fff2d9;color:#795014;border-color:#d9bd89}
+#drop-map[data-theme=light] :is(.engine-note,.map-preview-label){color:#795014}
+#drop-map[data-theme=light] .screen-tabs .nav-count{color:#256b3c}
+#drop-map[data-theme=light] .item .tile{color:#365b45}
+#drop-map[data-theme=light] :is(.memo-modal,.map-modal){border-color:var(--line)}
+@media(max-width:680px){#drop-map .theme-picker{margin-left:auto}#drop-map .screen-tabs{margin-left:0}}
+
 </style>
-<header class="bar"><div class="bar-in"><div class="brand"><span class="brand-icon" data-icon="brand"></span>DropMyInfo</div><div class="screen-tabs" role="group" aria-label="화면 선택"><button type="button" data-view="map" aria-pressed="true">자료 지도</button><button type="button" data-view="inbox" aria-pressed="false">처리 현황<span class="nav-count" hidden></span></button></div><button type="button" class="primary" data-action="upload-lectures">강의자료 업로드</button><button type="button" class="action" data-action="folder"><span data-icon="folder"></span>폴더 열기</button><input type="file" data-input="folder" webkitdirectory multiple hidden></div></header>
-<div class="ai-connection"><div class="ai-connection-row"><span data-ai="status" role="status">ChatGPT 연결 확인 중…</span><button class="quiet" type="button" data-action="check-ai">연결 확인</button></div><details data-ai="setup" hidden><summary>연결 방법</summary><p>이 PC의 ChatGPT 로그인으로 동작합니다. <code>start-dropmyinfo.cmd</code>를 실행한 뒤 열린 주소를 이용하세요. 로그인이 필요하면 터미널에서 <code>codex login</code>을 실행해 주세요.</p></details></div>
+<header class="bar"><div class="bar-in"><div class="brand"><span class="brand-icon" data-icon="brand"></span>DropMyInfo</div><label class="theme-picker">테마 <select data-theme-picker aria-label="테마 선택"><option value="system">기기 기본값</option><option value="dark">어두운 테마</option><option value="light">밝은 테마</option></select></label><div class="screen-tabs" role="group" aria-label="화면 선택"><button type="button" data-view="map" aria-pressed="true">자료 지도</button><button type="button" data-view="inbox" aria-pressed="false">처리 현황<span class="nav-count" hidden></span></button><button type="button" data-view="summary" aria-pressed="false">내용 요약</button></div><button type="button" class="primary" data-action="upload-lectures">파일 업로드</button><button type="button" class="action" data-action="folder"><span data-icon="folder"></span>폴더 열기</button><input type="file" data-input="folder" webkitdirectory multiple hidden></div></header>
+<div class="ai-connection"><div class="ai-connection-row"><span data-ai="status" role="status">ChatGPT 연결 확인 중…</span><button class="quiet" type="button" data-action="check-ai">연결 확인</button></div><details data-ai="setup" hidden><summary>연결 방법</summary><p>구독 중인 ChatGPT 계정으로 동작합니다. <code>start-dropmyinfo.cmd</code>를 실행한 뒤 열린 주소를 이용하세요. Docker Desktop을 켜고, 최초 로그인은 <code>login-chatgpt.cmd</code>를 실행해 주세요.</p></details></div>
 <section class="map-library" aria-label="자료 지도 관리">
-<div class="map-library-row"><div class="map-selector"><label for="library-map-select">내 자료 지도</label><select id="library-map-select" data-map="select" disabled><option value="default">내 자료 · 0개</option></select></div><button type="button" class="primary" data-action="new-map" disabled><span aria-hidden="true">＋</span> 새 지도 만들기</button></div>
+<div class="map-library-row"><div class="map-selector"><label for="library-map-select">내 자료 지도</label><select id="library-map-select" data-map="select" disabled><option value="default">내 자료 · 0개</option></select></div><button type="button" class="quiet" data-action="export-zip">폴더 ZIP 다운로드</button><button type="button" class="primary" data-action="new-map" disabled><span aria-hidden="true">＋</span> 새 지도 만들기</button></div>
 <div class="map-library-caption"><span data-map="destination">추가하는 자료는 “내 자료” 지도에 저장됩니다.</span><span class="map-preview-label" data-map="preview" hidden>예시 지도 미리보기</span></div><p class="map-library-message" data-map="message" role="status"></p>
 </section>
 <dialog class="map-modal" data-map-dialog aria-labelledby="map-create-title"><form data-map-form>
@@ -86,13 +127,14 @@
 <p class="map-create-help">새 파일과 메모는 선택한 지도에만 추가됩니다.</p><p class="edit-error" data-map="error" role="alert"></p>
 <div class="map-modal-actions"><button type="button" class="quiet" data-action="cancel-map">취소</button><button type="submit" class="primary" data-action="create-map" disabled>지도 만들기</button></div>
 </form></dialog>
-<main class="workspace" data-screen="map"><div class="intro"><div><h1>자료 지도</h1><p>강의자료를 올리면 과목·주제별로 정리됩니다. 자료를 클릭해 AI 요약을 확인하세요.</p></div><div class="source"><i data-icon="database"></i><span data-ui="source"></span></div></div>
+<main class="workspace" data-screen="map"><div class="intro"><div><h1>자료 지도</h1><p>강의자료를 올리면 과목·주제별로 정리됩니다. 내용 요약 탭에서 AI 요약을 확인하세요.</p></div><div class="source"><i data-icon="database"></i><span data-ui="source"></span></div></div>
 <div class="layout"><section class="map-card" aria-label="자료 관계 지도"><div class="map-toolbar"><nav aria-label="탐색 경로"></nav><div class="segment" aria-label="보기 방식"><button type="button" data-mode="3" aria-pressed="true">3D</button><button type="button" data-mode="2" aria-pressed="false">2D</button></div></div>
 <div class="field"><canvas class="gl" aria-hidden="true"></canvas><canvas class="overlay" tabindex="0" aria-label="자료 관계 지도. 방향키로 회전 또는 이동, W와 S로 전진·후진, 더하기와 빼기로 확대·축소합니다. 오른쪽 목록에서도 항목을 열 수 있습니다."></canvas><div class="map-actions"><button type="button" class="quiet" data-action="rotate" aria-pressed="false"><i data-icon="orbit"></i>자동 회전</button><button type="button" class="iconbtn" title="축소" aria-label="축소" data-action="out"><i data-icon="minus"></i></button><button type="button" class="iconbtn" title="확대" aria-label="확대" data-action="in"><i data-icon="plus"></i></button><button type="button" class="iconbtn" title="현재 범위에 맞추기" aria-label="현재 범위에 맞추기" data-action="fit"><i data-icon="fit"></i></button></div></div>
 <div class="legend" aria-label="지도 범례"><span><i class="mark major"></i>분류</span><span><i class="mark"></i>하위 폴더</span><span><i class="mark doc"></i>문서</span><span data-ui="cross-legend"><i class="mark link"></i>교차 연결</span></div></section>
 <aside class="inspector"><div class="side-head"><i data-icon="layers"></i>구조 탐색</div><div class="details" aria-live="polite"></div><button type="button" class="source-reset" data-action="mine" hidden>선택한 지도 보기</button><button type="button" class="source-reset" data-action="sample" hidden>예시 지도 보기</button></aside></div>
 <div class="guidance"><span><i data-icon="mouse"></i><strong data-ui="drag">드래그</strong><bdi data-ui="drag-label">회전</bdi></span><span><strong>휠·핀치</strong>확대/축소</span><span><strong>클릭·탭</strong>항목 열기</span><span data-ui="fly"><strong>W A S D</strong>공간 이동</span><span><strong>Esc</strong>상위로</span><span class="engine-note" data-ui="note" role="status"></span></div>
 </main>
+<main class="workspace summary-screen" data-screen="summary" hidden><div class="intro"><div><h1>내용 요약</h1><p>현재 지도의 강의자료를 선택해 핵심 내용과 복습 질문을 확인하세요.</p></div></div><div class="summary-workspace"><aside class="input-card"><label for="summary-document">강의자료 선택</label><select id="summary-document" data-summary="select"></select><p class="input-help">선택한 자료의 요약은 자동으로 저장됩니다.</p></aside><article class="input-card summary-document"><h2 data-summary="title">자료를 선택해 주세요</h2><div data-summary="body"></div></article></div></main>
 <main class="workspace inbox" data-screen="inbox" hidden>
 <div class="intro"><div><h1>처리 현황</h1><p>추가한 자료의 정리 단계와 결과를 확인하세요.</p></div><button type="button" class="quiet jump-input" data-action="jump-input">자료 추가</button></div>
 <div class="pipeline-summary" aria-label="처리 상태별 보기">
@@ -100,17 +142,23 @@
   <button type="button" data-filter="working" aria-pressed="false"><span><i class="phase-dot working"></i>대기·처리 중</span><strong>0</strong></button>
   <button type="button" data-filter="done" aria-pressed="false"><span><i class="phase-dot done"></i>완료</span><strong>0</strong></button>
   <button type="button" data-filter="failed" aria-pressed="false"><span><i class="phase-dot failed"></i>실패</span><strong>0</strong></button>
+  <button type="button" data-filter="paused" aria-pressed="false"><span>중지됨</span><strong>0</strong></button>
+  <button type="button" data-filter="cancelled" aria-pressed="false"><span>취소됨</span><strong>0</strong></button>
 </div>
+<div class="archive-actions"><button type="button" class="quiet" data-action="pause-all">이 지도 처리 중지</button><button type="button" class="quiet" data-action="resume-all">중지한 처리 재개</button><button type="button" class="quiet danger" data-action="cancel-all">이 지도 처리 취소</button></div>
 <p class="store-hint" data-job-ui="storage" role="status" hidden></p>
 <div class="intake-layout">
 <section class="queue-box" aria-labelledby="queue-title"><div class="box-title"><div><h2 id="queue-title">처리 목록</h2><span data-job-ui="count"></span></div><button class="quiet retry-all" data-action="retry-all" type="button" hidden>실패 항목 모두 재시도</button></div>
 <div class="queue-list" data-job-ui="list"></div></section>
 <aside class="intake-tools" aria-label="자료 추가">
-<section class="input-card"><div class="tool-heading"><span class="tool-icon" data-icon="upload"></span><h2>강의자료 업로드</h2></div>
+<section class="input-card"><div class="tool-heading"><span class="tool-icon" data-icon="upload"></span><h2>파일 업로드</h2></div>
+<label class="upload-setting">이미지 글자 인식<select data-upload-ocr><option value="on">OCR 사용 (최대 5분 · 99개)</option><option value="off">OCR 사용 안 함</option></select></label>
+<label class="upload-setting">처리 범위<select data-upload-summary><option value="later">지도에만 반영 · 요약은 나중에</option><option value="now">지도 반영 + 요약 생성</option></select></label>
+<p class="input-help">선택한 옵션은 새로 추가하는 파일에 적용됩니다. 중지한 작업은 재개할 수 있으며 취소해도 원본은 보관합니다.</p>
 <button type="button" class="drop-target" data-action="pick-files"><span class="drop-icon" data-icon="upload"></span><strong>강의자료를 한 번에 놓으세요</strong><span>클릭해서 여러 파일 선택 · AI 자동 분류</span></button>
-<input type="file" data-input="files" multiple accept=".pdf,.pptx,.docx,.hwpx,.txt,.md,.markdown" hidden>
-<p class="input-help">PDF · PPTX · DOCX · HWPX · TXT · MD<br>파일당 20 MB · 본문 16만 자까지<br>텍스트를 분석합니다. 스캔 PDF는 OCR 후 업로드해 주세요.</p>
-<p class="input-help">본문을 ChatGPT에 보내 과목·주제별로 분류합니다. 지도에서 자료를 클릭하면 요약을 만들고 저장합니다.</p></section>
+<input type="file" data-input="files" multiple accept=".pdf,.pptx,.docx,.hwpx,.txt,.md,.markdown,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" hidden>
+<p class="input-help">PDF · PPTX · DOCX · HWPX · TXT · MD · 이미지<br>한 번에 최대 10개 · 파일당 20 MB · 본문 16만 자까지<br>스캔 PDF와 이미지의 한국어·영어 글자도 자동 인식합니다. OCR은 파일당 최대 99개 이미지/페이지 · 최대 5분까지 지원합니다.</p>
+<p class="input-help">본문을 ChatGPT에 보내 과목·주제별로 분류합니다. 내용 요약 탭에서 자료를 선택하면 요약을 만들고 저장합니다.</p></section>
 <section class="input-card"><div class="tool-heading"><span class="tool-icon lilac" data-icon="pen"></span><h2>빠른 메모</h2></div>
 <form data-note-form="add"><label>제목 <small>선택</small><input data-note="title" placeholder="제목 없이도 저장할 수 있어요"></label>
 <label>내용<textarea data-note="body" rows="4" placeholder="기억해 둘 내용을 적으세요." required></textarea></label>
@@ -123,7 +171,36 @@
 <div class="memo-foot"><button type="button" class="quiet" data-action="cancel-edit">취소</button><button type="submit" class="primary" data-action="commit-edit">변경 저장</button></div></form></dialog>
 <input type="file" data-input="repair" hidden>
 
+<dialog class="map-modal material-modal" data-material-dialog aria-labelledby="material-title"><form data-material-form>
+<h2 id="material-title" data-material="title">자료 위치 이동</h2><p data-material="name"></p>
+<div data-material="move-fields"><label>대상 지도<select data-material="map"></select></label><label>분류<input data-material="category" maxlength="80" list="material-categories" placeholder="예: 생성형 AI"></label><datalist id="material-categories" data-material="categories"></datalist><label>하위 주제 (선택)<input data-material="topic" maxlength="80" placeholder="예: Transformer"></label><label>분류 안의 순서<select data-material="position"></select></label></div>
+<p data-material="delete-note" hidden>이 자료의 보관된 원본, 요약, 이전 버전을 삭제합니다. 삭제 후에는 복구할 수 없습니다. 컴퓨터의 원래 파일은 삭제하지 않습니다.</p>
+<p class="edit-error" data-material="error" role="alert"></p><div class="map-modal-actions"><button type="button" class="quiet" data-action="cancel-material">취소</button><button type="submit" class="primary" data-action="save-material">이동하기</button></div></form></dialog>
+
+<dialog class="map-modal" data-zip-dialog aria-labelledby="zip-title"><form data-zip-form><h2 id="zip-title">폴더 ZIP 다운로드</h2><p data-zip="map-name"></p><p>현재 지도의 분류 폴더 구조와 원본 파일을 함께 저장합니다. 메모는 TXT 파일로 포함됩니다.</p><label for="zip-filename">파일 이름 (선택)<input id="zip-filename" data-zip="filename" maxlength="100" placeholder="untitled" autocomplete="off"></label><p>이름을 비워 두면 untitled.zip으로 저장됩니다.</p><p data-zip="status" role="status"></p><div class="map-modal-actions"><button type="button" class="quiet" data-action="cancel-zip">닫기</button><button type="submit" class="primary" data-action="download-zip">ZIP 다운로드</button></div></form></dialog>
+
 </section>
+<script data-theme-init>
+(() => {
+ const root=document.getElementById('drop-map'),picker=root.querySelector('[data-theme-picker]');
+ const media=window.matchMedia('(prefers-color-scheme: dark)'),key='dropmyinfo-theme';
+ let preference='system';
+ try{const saved=localStorage.getItem(key);if(['light','dark','system'].includes(saved))preference=saved;}catch{}
+ function apply(){
+  const theme=preference==='system'?(media.matches?'dark':'light'):preference;
+  root.dataset.theme=theme;document.documentElement.style.colorScheme=theme;
+  document.documentElement.style.background=theme==='light'?'#f4f7f5':'#101419';
+  document.body.style.background=theme==='light'?'#f4f7f5':'#101419';
+  document.querySelector('meta[name="theme-color"]').content=theme==='light'?'#f4f7f5':'#101419';
+  picker.value=preference;root.dispatchEvent(new Event('themechange'));
+ }
+ picker.addEventListener('change',()=>{preference=picker.value;try{localStorage.setItem(key,preference);}catch{}apply();});
+ media.addEventListener('change',()=>{if(preference==='system')apply();});
+ window.addEventListener('storage',event=>{if(event.key===key||event.key===null){preference=['light','dark','system'].includes(event.newValue)?event.newValue:'system';apply();}});
+ apply();
+})();
+
+</script>
 <script>
 (() => {
 'use strict';
@@ -387,8 +464,9 @@ function label(p,boxes){
  const tw=ctx.measureText(title).width,tx=clamp(p.x-tw/2,6,Math.max(6,w-tw-6)),ty=p.y+clamp(p.r,2,155)+ (major?23:17);
  if(ty>h-3||ty<14||boxes.some(b=>tx<b.x+b.w+5&&tx+tw+5>b.x&&ty-14<b.y+5&&ty+5>b.y-14))return;
  const box={x:tx,y:ty,w:tw};p.box=box;boxes.push(box);
- ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#162024';ctx.strokeText(title,tx,ty);ctx.fillStyle=major?'#f4f6ef':n.color;ctx.fillText(title,tx,ty);
+ ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=root.dataset?.theme==='light'?'#f4f7f5':'#162024';ctx.strokeText(title,tx,ty);ctx.fillStyle=root.dataset?.theme==='light'?(major?'#182c25':'#344e43'):(major?'#f4f6ef':n.color);ctx.fillText(title,tx,ty);
 }
+root.addEventListener('themechange',()=>schedule());
 function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
 function draw(now){
  frame=0;const dt=lastTime?Math.min(50,now-lastTime):0;lastTime=now;
@@ -426,15 +504,15 @@ function hitAt(x,y){
 const jobs = new Map();
 const inputState = { db: null, filter: 'all', screen: 'map', graph: 'sample', editing: null, replacing: null };
 const makeId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-const stageNames = { queued: '접수 대기', storing: '원본 보관 중', stored: '원본 보관 완료', processing: '내용 정리 중', done: '완료', failed: '실패' };
-const jobGroup = job => job.state === 'failed' || job.state === 'done' ? job.state : 'working';
+const stageNames = { queued: '접수 대기', storing: '원본 보관 중', stored: '원본 보관 완료', processing: '내용 정리 중', done: '완료', failed: '실패', paused:'중지됨', cancelled:'취소됨' };
+const jobGroup = job => ['failed','done','paused','cancelled'].includes(job.state) ? job.state : 'working';
 const jobUi = key => $('[data-job-ui="'+key+'"]');
 const noteInput = key => $('[data-note="'+key+'"]');
 let storeReady, draining = false, renderTicket = 0, archiveDirty = true;
-function displayJobs(){if(!renderTicket)renderTicket=requestAnimationFrame(()=>{renderTicket=0;renderJobs();});}
+function displayJobs(){if(!renderTicket)renderTicket=requestAnimationFrame(()=>{renderTicket=0;renderJobs();if(inputState.screen==='summary')renderSummaryTab();});}
 function announceJob(message){jobUi('message').textContent=message;}
 function storeWarning(message){const note=jobUi('storage');note.textContent=message;note.hidden=!message;}
-function keepRecord(job){jobs.set(job.id,job);archiveDirty=true;displayJobs();return job;}
+function keepRecord(job){if(job.deleted)jobs.delete(job.id);else jobs.set(job.id,job);archiveDirty=true;displayJobs();return job;}
 function openStorage(){
  return new Promise((resolve,reject)=>{
   if(!window.indexedDB){reject(new Error('unavailable'));return;}
@@ -490,7 +568,13 @@ function createMemo(title,body){
  drain();return entry;
 }
 function acceptFiles(fileList){
- const entries=Array.from(fileList,file=>keepRecord(newJob('file',{name:file.name,source:file,size:file.size,mime:file.type||'',path:file.webkitRelativePath||file.name})));
+ const files=Array.from(fileList);
+ if(files.length>10){
+  const message='한 번에 최대 10개 파일까지 업로드할 수 있습니다. 현재 '+files.length+'개를 선택했습니다. 10개 이하로 나누어 올려 주세요.';
+  announceJob(message);window.alert(message);return [];
+ }
+ const useOCR=$('[data-upload-ocr]')?.value!=='off',autoSummary=$('[data-upload-summary]')?.value==='now';
+ const entries=files.map(file=>keepRecord(newJob('file',{useOCR,autoSummary,name:file.name,source:file,size:file.size,mime:file.type||'',path:file.webkitRelativePath||file.name})));
  if(entries.length){announceJob(entries.length+'개 파일을 접수했습니다.');drain();}
  return entries;
 }
@@ -527,32 +611,62 @@ async function organize(entry){
  const classification=await requestLectureAI(entry,'classify');
  return {...text,classification};
 }
-async function runJob(initial){
- let entry=initial;
+const jobStops=new Map(),runningJobs=new Set();
+async function stopJob(id,state='paused'){
+ const entry=jobs.get(id);if(!entry||!['working','paused'].includes(jobGroup(entry)))return;
+ jobStops.set(id,state);
  try{
+  await cancelAI(id);
+  if(!runningJobs.has(id)){
+   const current=jobs.get(id);
+   if(current)await commit(current,{state,error:state==='paused'?'중지했습니다. 재개하면 중단된 단계를 다시 처리합니다.':'취소했습니다. 원본과 완료된 분류는 보관합니다.'});
+   jobStops.delete(id);
+  }
+ }catch(error){announceJob(errorReason(error));}
+ displayJobs();
+}
+async function resumeJob(id){
+ const entry=jobs.get(id);if(!entry||entry.state!=='paused'||runningJobs.has(id))return;
+ jobStops.delete(id);await queueChange(entry,{});
+}
+async function runJob(initial){
+ let entry=initial;runningJobs.add(entry.id);
+ const check=()=>{if(jobStops.has(entry.id))throw new Error('처리를 중지했습니다.');};
+ try{
+  check();
   if(entry.checkpoint==='queued'){
-   // This transient label does not imply the original has already been written.
    keepRecord({...entry,state:'storing'});
    entry=await commit(entry,{state:'stored',checkpoint:'stored',storedAt:Date.now(),error:''});
   }
-  entry=await commit(entry,{state:'processing',error:''});
-  const result=await organize(entry);
-  await commit(entry,{state:'done',checkpoint:'done',finishedAt:Date.now(),result,error:''});
+  check();entry=await commit(entry,{state:'processing',error:''});
+  let result=entry.result;
+  if(entry.checkpoint!=='classified'){
+   result=await organize(entry);check();
+   entry=await commit(entry,{result,checkpoint:'classified'});
+  }
+  check();
+  let summary=entry.summary;
+  if(entry.kind==='file'&&entry.autoSummary&&summary?.revision!==entry.revision){
+   const generated=await requestLectureAI(entry,'summarize');check();
+   summary={...generated,revision:entry.revision,generatedAt:Date.now()};
+  }
+  check();await commit(entry,{state:'done',checkpoint:'done',finishedAt:Date.now(),result,summary,error:''});
  }catch(error){
   if(error instanceof JobConflict){if(error.current)keepRecord(error.current);return;}
-  const failure={state:'failed',error:errorReason(error),checkpoint:entry.checkpoint};
+  const stopped=jobStops.get(entry.id);
+  const failure={state:stopped||'failed',error:stopped==='paused'?'중지했습니다. 재개하면 중단된 단계를 다시 처리합니다.':stopped==='cancelled'?'취소했습니다. 원본과 완료된 분류는 보관합니다.':errorReason(error),checkpoint:entry.checkpoint};
   try{await commit(entry,failure);}catch(writeError){
    if(writeError instanceof JobConflict&&writeError.current)keepRecord(writeError.current);
    else keepRecord({...entry,...failure,error:failure.error+' 이 탭을 닫기 전에 다시 시도하세요.'});
   }
- }
+ }finally{runningJobs.delete(entry.id);jobStops.delete(entry.id);displayJobs();}
 }
 async function drain(){
  if(draining)return;draining=true;
  try{
   await storeReady;
   for(;;){
-   const entry=Array.from(jobs.values()).find(j=>jobGroup(j)==='working');
+   const entry=Array.from(jobs.values()).find(j=>jobGroup(j)==='working'&&!jobStops.has(j.id));
    if(!entry)break;
    await runJob(entry);
   }
@@ -636,7 +750,7 @@ async function rememberMap(id){
 async function selectMap(id,persist=true){
  if(!mapLibrary.has(id))return;
  selectedMapId=id;inputState.filter='all';rowLimit=40;readVersion++;route=[];
- inputState.graph='mine';mapFromJobs();renderMapControls();renderJobs();mapMessage('');
+ inputState.graph='mine';mapFromJobs();renderMapControls();renderJobs();mapMessage('');if(inputState.screen==='summary')renderSummaryTab();
  if(persist)try{await rememberMap(id);}catch(error){mapMessage('현재 지도로 전환했습니다. '+errorReason(error));}
 }
 async function createMap(rawName){
@@ -665,10 +779,11 @@ function renderEmptyMap(panel){
  const empty=element('div','map-empty');
  empty.append(element('strong','',working?'자료를 정리하고 있습니다':'첫 자료를 추가해 보세요'),
   element('p','',working?'완료된 자료가 이 지도에 표시됩니다.':'강의자료나 메모를 추가하면 이 지도에서 모아 볼 수 있습니다.'),
-  button(working?'처리 현황 보기':'강의자료 업로드',()=>working?showScreen('inbox'):filePicker.click(),'primary'));
+  button(working?'처리 현황 보기':'파일 업로드',()=>working?showScreen('inbox'):filePicker.click(),'primary'));
  panel.append(empty);
 }
 function wireMapLibrary(){
+ wireZipExport();
  const name=$('[data-map="name"]'),form=$('[data-map-form]'),error=$('[data-map="error"]'),save=action('create-map');
  let saving=false;
  action('new-map').onclick=()=>{form.reset();error.textContent='';save.disabled=true;mapDialog.showModal();name.focus();};
@@ -685,11 +800,195 @@ function wireMapLibrary(){
  };
 }
 
+const materialDialog=$('[data-material-dialog]');
+let managingMaterial=null,materialBusy=false;
+function materialFolders(job){
+ if(job.manualFolders)return job.manualFolders;
+ const c=job.result?.classification;
+ return job.kind==='note'?['메모']:c?[c.course,c.topic]:['미분류'];
+}
+const materialOrder=(a,b)=>(a.order??a.created)-(b.order??b.created)||a.created-b.created||a.id.localeCompare(b.id);
+function materialSiblings(entry,mapId=jobMapId(entry),folders=materialFolders(entry)){
+ return mapJobs(mapId).filter(j=>JSON.stringify(materialFolders(j))===JSON.stringify(folders)).sort(materialOrder);
+}
+async function saveMaterialChanges(changes){
+ for(const [old] of changes)if(jobGroup(old)==='working'||pendingChanges.has(old.id))throw new Error('처리가 완료된 뒤 다시 시도해 주세요.');
+ const next=changes.map(([old,patch])=>patch.deleted?{id:old.id,stamp:old.stamp+1,deleted:true}:({...old,...patch,stamp:old.stamp+1}));
+ if(inputState.db)await new Promise((resolve,reject)=>{
+  const tx=inputState.db.transaction('jobs','readwrite'),table=tx.objectStore('jobs');let conflict,remaining=changes.length;
+  tx.oncomplete=resolve;tx.onabort=()=>reject(conflict||tx.error||new Error('변경 사항을 저장하지 못했습니다.'));
+  for(const [old] of changes){const read=table.get(old.id);read.onsuccess=()=>{
+   if((read.result?.stamp||0)!==old.stamp){conflict=new Error('자료가 다른 작업에서 변경되었습니다. 다시 열어 주세요.');tx.abort();return;}
+   if(--remaining===0)for(const item of next)table.put(item);
+  };}
+ });
+ else for(const [old] of changes)if(jobs.get(old.id)?.stamp!==old.stamp)throw new Error('자료가 변경되었습니다. 다시 열어 주세요.');
+ for(const item of next)keepRecord(item);
+ mapFromJobs();renderJobs();if(inputState.screen==='summary')renderSummaryTab();
+}
+async function moveMaterial(id,mapId,category,topic,position){
+ const entry=jobs.get(id);if(!entry)throw new Error('자료를 찾을 수 없습니다.');
+ if(!mapLibrary.has(mapId))throw new Error('대상 지도를 찾을 수 없습니다.');
+ const folders=[category.trim(),topic.trim()].filter(Boolean);
+ if(!category.trim()||folders.some(v=>v.length>80))throw new Error('분류 이름을 1~80자로 입력해 주세요.');
+ const peers=materialSiblings(entry,mapId,folders).filter(j=>j.id!==id);
+ const index=position==='first'?0:position==='last'?peers.length:peers.findIndex(j=>j.id===position);
+ if(index<0)throw new Error('순서가 변경되었습니다. 이동 창을 다시 열어 주세요.');
+ peers.splice(index,0,entry);
+ await saveMaterialChanges(peers.map((j,i)=>[j,{order:i,...(j.id===id?{mapId,manualFolders:folders}:{})}]));
+}
+async function reorderMaterial(id,direction){
+ const entry=jobs.get(id);if(!entry)return;
+ const peers=materialSiblings(entry),index=peers.findIndex(j=>j.id===id),target=index+direction;
+ if(target<0||target>=peers.length)return;
+ [peers[index],peers[target]]=[peers[target],peers[index]];
+ await saveMaterialChanges(peers.map((j,i)=>[j,{order:i}]));
+}
+async function deleteMaterial(id){
+ const entry=jobs.get(id);if(!entry)throw new Error('이미 삭제된 자료입니다.');
+ await saveMaterialChanges([[entry,{deleted:true}]]);
+ summaryTasks.delete(id);
+}
+function materialControls(entry){
+ const bar=element('div','material-actions');
+ const disabled=jobGroup(entry)==='working';
+ const move=button('위치 이동',()=>openMaterialDialog(entry.id,'move'),'quiet');
+ const remove=button('삭제',()=>openMaterialDialog(entry.id,'delete'),'quiet danger');
+ const peers=materialSiblings(entry),index=peers.findIndex(j=>j.id===entry.id);
+ const change=direction=>reorderMaterial(entry.id,direction).catch(error=>mapMessage(errorReason(error)));
+ const up=button('↑ 앞',()=>change(-1),'quiet'),down=button('↓ 뒤',()=>change(1),'quiet');
+ up.title='같은 분류에서 앞으로 이동';down.title='같은 분류에서 뒤로 이동';
+ move.disabled=remove.disabled=disabled;up.disabled=disabled||index<=0;down.disabled=disabled||index===peers.length-1;
+ bar.append(move,up,down,remove);return bar;
+}
+function openMaterialDialog(id,mode){
+ const entry=jobs.get(id);if(!entry||jobGroup(entry)==='working')return;
+ managingMaterial={id,mode};
+ $('[data-material="title"]').textContent=mode==='delete'?'자료 삭제':'자료 위치 이동';
+ $('[data-material="name"]').textContent=entry.name;
+ $('[data-material="error"]').textContent='';
+ $('[data-material="move-fields"]').hidden=mode==='delete';
+ $('[data-material="delete-note"]').hidden=mode!=='delete';
+ action('save-material').textContent=mode==='delete'?'삭제하기':'이동하기';
+ const picker=$('[data-material="map"]');picker.replaceChildren();
+ for(const map of mapLibrary.values()){const option=element('option','',map.name);option.value=map.id;picker.append(option);}
+ picker.value=jobMapId(entry);
+ const folders=materialFolders(entry);$('[data-material="category"]').value=folders[0];$('[data-material="topic"]').value=folders.slice(1).join(' / ');
+ updateMaterialPositions();materialDialog.showModal();action('cancel-material').focus();
+}
+function updateMaterialPositions(){
+ const entry=jobs.get(managingMaterial?.id);if(!entry)return;
+ const folders=[$('[data-material="category"]').value.trim(),$('[data-material="topic"]').value.trim()].filter(Boolean);
+ const picker=$('[data-material="position"]');picker.replaceChildren();
+ for(const [value,label] of [['last','맨 뒤'],['first','맨 앞'],...materialSiblings(entry,$('[data-material="map"]').value,folders).filter(j=>j.id!==entry.id).map(j=>[j.id,j.name+' 앞'])]){
+  const option=element('option','',label);option.value=value;picker.append(option);
+ }
+ picker.value='last';
+ const suggestions=$('[data-material="categories"]');suggestions.replaceChildren();
+ for(const name of new Set(mapJobs($('[data-material="map"]').value).map(j=>materialFolders(j)[0])))suggestions.append(element('option','',name));
+}
+function wireMaterialActions(){
+ for(const field of ['map','category','topic'])$('[data-material="'+field+'"]').oninput=updateMaterialPositions;
+ action('cancel-material').onclick=()=>materialDialog.close();
+ materialDialog.addEventListener('cancel',e=>{if(materialBusy)e.preventDefault();});
+ $('[data-material-form]').onsubmit=async e=>{
+  e.preventDefault();if(materialBusy||!managingMaterial)return;
+  materialBusy=true;action('save-material').disabled=action('cancel-material').disabled=true;
+  try{
+   if(managingMaterial.mode==='delete')await deleteMaterial(managingMaterial.id);
+   else await moveMaterial(managingMaterial.id,$('[data-material="map"]').value,$('[data-material="category"]').value,$('[data-material="topic"]').value,$('[data-material="position"]').value);
+   materialDialog.close();mapMessage(managingMaterial.mode==='delete'?'자료를 삭제했습니다.':'자료 위치와 순서를 변경했습니다.');
+  }catch(error){$('[data-material="error"]').textContent=errorReason(error);}
+  finally{materialBusy=false;action('save-material').disabled=action('cancel-material').disabled=false;}
+ };
+}
+
+const zipDialog=$('[data-zip-dialog]');
+let zipMapId=null,zipBusy=false;
+const zipCrcTable=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+function zipCrc(bytes){let crc=0xffffffff;for(const byte of bytes)crc=zipCrcTable[(crc^byte)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}
+function zipSafeName(value,fallback='자료'){
+ let name=String(value).normalize('NFC').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/g,'').trim();
+ if(!name||name==='.'||name==='..')name=fallback;
+ if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name))name='_'+name;
+ return Array.from(name).slice(0,100).join('');
+}
+function zipDownloadName(value){return zipSafeName(value.trim().replace(/\.zip$/i,''),'untitled')+'.zip';}
+function uniqueZipName(name,used){
+ let candidate=name,index=2;const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';
+ while(used.has(candidate.toLowerCase()))candidate=base+' ('+index+++')'+ext;
+ used.add(candidate.toLowerCase());return candidate;
+}
+function zipEntries(jobsToExport){
+ // Reserve directory names separately from their original names to prevent collisions after sanitizing.
+ const rootDir={used:new Set(),folders:new Map()},entries=[];
+ for(const job of jobsToExport){
+  let dir=rootDir,path=[];
+  for(const folder of materialFolders(job)){
+   if(!dir.folders.has(folder))dir.folders.set(folder,{name:uniqueZipName(zipSafeName(folder),dir.used),used:new Set(),folders:new Map()});
+   dir=dir.folders.get(folder);path.push(dir.name);
+  }
+  const blob=job.kind==='note'?new Blob([job.body||''],{type:'text/plain;charset=utf-8'}):job.source;
+  if(!blob?.arrayBuffer)throw new Error('“'+job.name+'”의 원본을 읽을 수 없습니다. 파일을 다시 선택해 주세요.');
+  const name=uniqueZipName(zipSafeName(job.kind==='note'?job.name+'.txt':job.name),dir.used);
+  entries.push({name:[...path,name].join('/'),blob,date:new Date(job.updated||job.created||Date.now())});
+ }
+ return entries;
+}
+async function createZip(entries,onProgress=()=>{}){
+ if(entries.length>65535)throw new Error('한 번에 최대 65,535개 파일까지 다운로드할 수 있습니다.');
+ if(entries.reduce((sum,item)=>sum+item.blob.size,0)>250*1024*1024)throw new Error('브라우저 메모리를 위해 원본 합계 250 MB까지 지원합니다. 지도를 나누어 다운로드해 주세요.');
+ const encoder=new TextEncoder(),localParts=[],centralParts=[];let offset=0,centralSize=0;
+ for(let index=0;index<entries.length;index++){
+  const entry=entries[index],name=encoder.encode(entry.name),raw=new Uint8Array(await entry.blob.arrayBuffer());
+  let data=raw,method=0;
+  if(typeof CompressionStream!=='undefined'){
+   let compressor;try{compressor=new CompressionStream('deflate-raw');}catch{}
+   if(compressor){const compressed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(compressor)).arrayBuffer());if(compressed.length<raw.length){data=compressed;method=8;}}
+  }
+  const crc=zipCrc(raw),d=entry.date,year=Math.min(2107,Math.max(1980,d.getFullYear()));
+  const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((year-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const local=new Uint8Array(30),l=new DataView(local.buffer);
+  l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(8,method,true);l.setUint16(10,time,true);l.setUint16(12,date,true);l.setUint32(14,crc,true);l.setUint32(18,data.length,true);l.setUint32(22,raw.length,true);l.setUint16(26,name.length,true);
+  const central=new Uint8Array(46),c=new DataView(central.buffer);
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(10,method,true);c.setUint16(12,time,true);c.setUint16(14,date,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,raw.length,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);
+  localParts.push(local,name,data);centralParts.push(central,name);offset+=local.length+name.length+data.length;centralSize+=central.length+name.length;
+  onProgress(index+1,entries.length);await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+ return new Blob([...localParts,...centralParts,end],{type:'application/zip'});
+}
+function wireZipExport(){
+ const filename=$('[data-zip="filename"]'),status=$('[data-zip="status"]');
+ action('export-zip').onclick=()=>{
+  zipMapId=selectedMapId;filename.value='';status.textContent='';$('[data-zip="map-name"]').textContent=currentMap().name;
+  zipDialog.showModal();filename.focus();
+ };
+ action('cancel-zip').onclick=()=>zipDialog.close();
+ zipDialog.addEventListener('cancel',event=>{if(zipBusy)event.preventDefault();});
+ $('[data-zip-form]').onsubmit=async event=>{
+  event.preventDefault();if(zipBusy)return;
+  zipBusy=true;action('download-zip').disabled=action('cancel-zip').disabled=true;
+  try{
+   const all=mapJobs(zipMapId);
+   if(all.some(job=>jobGroup(job)==='working'))throw new Error('자료 처리가 진행 중입니다. 완료된 뒤 다운로드해 주세요.');
+   const entries=zipEntries(all.filter(availableOnMap).sort(materialOrder));
+   if(!entries.length)throw new Error('다운로드할 자료가 없습니다. 먼저 파일이나 메모를 추가해 주세요.');
+   const downloadName=zipDownloadName(filename.value);
+   status.textContent='ZIP 파일을 만들고 있습니다…';
+   const blob=await createZip(entries,(done,total)=>{status.textContent=done+' / '+total+'개 파일 압축 중…';});
+   const url=URL.createObjectURL(blob),link=element('a');link.href=url;link.download=downloadName;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   status.textContent=downloadName+' 다운로드를 시작했습니다.';
+  }catch(error){status.textContent=errorReason(error);}
+  finally{zipBusy=false;action('download-zip').disabled=action('cancel-zip').disabled=false;}
+ };
+}
+
 // The local server uses the user's existing ChatGPT login. No credentials enter the browser.
-const lectureExtensions=/\.(pdf|pptx|docx|hwpx|txt|md|markdown)$/i;
+const lectureExtensions=/\.(pdf|pptx|docx|hwpx|txt|md|markdown|png|jpe?g|webp|bmp|tiff?)$/i;
 const summaryTasks=new Map();
 function validateLecture(entry){
- if(!lectureExtensions.test(entry.name))throw new Error('PDF, PPTX, DOCX, HWPX, TXT, MD를 지원합니다. HWP/PPT는 PDF로 변환해 주세요.');
+ if(!lectureExtensions.test(entry.name))throw new Error('PDF, PPTX, DOCX, HWPX, TXT, MD, PNG, JPG, WEBP, BMP, TIFF를 지원합니다. HWP/PPT는 PDF로 변환해 주세요.');
  if(!entry.source?.size)throw new Error('빈 파일입니다. 내용이 있는 파일을 선택해 주세요.');
  if(entry.source.size>20*1024*1024)throw new Error('파일당 최대 20 MB까지 업로드할 수 있습니다.');
 }
@@ -706,20 +1005,47 @@ async function checkAiConnection(){
  }catch(error){status.classList.remove('done');status.textContent=error.message||'ChatGPT 연결을 확인해 주세요.';$('[data-ai="setup"]').hidden=false;}
  finally{retryButton.disabled=false;}
 }
+const aiRequests=new Map();
+async function cancelAI(id){
+ const requests=aiRequests.get(id);
+ if(!requests)return;
+ for(const task of requests){
+  task.cancelled=true;
+  const response=await fetch('/api/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request_id:task.token})});
+  if(!response.ok)throw new Error('서버 중지를 확인하지 못했습니다. 다시 시도해 주세요.');
+  task.controller.abort();
+ }
+}
 async function requestLectureAI(entry,operation){
  validateLecture(entry);
+ if(jobStops.has(entry.id))throw new Error('처리를 중지했습니다.');
  if(!/^https?:$/.test(window.location?.protocol||''))throw new Error('ChatGPT 연결을 위해 서버를 실행하고 http://127.0.0.1:8000 에서 열어 주세요.');
- const bytes=new Uint8Array(await entry.source.arrayBuffer());
- let binary='';for(let offset=0;offset<bytes.length;offset+=32768)binary+=String.fromCharCode(...bytes.subarray(offset,offset+32768));
- const knownCourses=[...new Set(mapJobs(jobMapId(entry)).map(j=>j.result?.classification?.course).filter(Boolean))].slice(0,100);
- let response;
+ const task={token:makeId(),controller:new AbortController(),cancelled:false};
+ if(!aiRequests.has(entry.id))aiRequests.set(entry.id,new Set());
+ aiRequests.get(entry.id).add(task);
+ const timer=setTimeout(()=>{task.controller.abort();void fetch('/api/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request_id:task.token})}).catch(()=>{});},510000);
  try{
-  response=await fetch('/api/'+operation,{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({name:entry.name,data:btoa(binary),known_courses:knownCourses}),signal:AbortSignal.timeout(200000)});
- }catch(error){throw new Error(error.name==='TimeoutError'?'ChatGPT 응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.':'서버에 연결할 수 없습니다. 서버 실행 상태를 확인하고 다시 시도해 주세요.');}
- let result;try{result=await response.json();}catch{throw new Error('분석 결과를 읽지 못했습니다. 다시 시도해 주세요.');}
- if(!response.ok)throw new Error(result.error||'ChatGPT 분석에 실패했습니다.');
- return result;
+  const bytes=new Uint8Array(await entry.source.arrayBuffer());
+  if(task.cancelled||jobStops.has(entry.id))throw new Error('처리를 중지했습니다.');
+  let binary='';for(let offset=0;offset<bytes.length;offset+=32768)binary+=String.fromCharCode(...bytes.subarray(offset,offset+32768));
+  const knownCourses=[...new Set(mapJobs(jobMapId(entry)).map(j=>j.result?.classification?.course).filter(Boolean))].slice(0,100);
+  const response=await fetch('/api/'+operation,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({name:entry.name,data:btoa(binary),known_courses:knownCourses,use_ocr:entry.useOCR!==false,request_id:task.token}),signal:task.controller.signal});
+  if(task.cancelled||jobStops.has(entry.id))throw new Error('처리를 중지했습니다.');
+  let result;try{result=await response.json();}catch{throw new Error('분석 결과를 읽지 못했습니다. 다시 시도해 주세요.');}
+  if(!response.ok)throw new Error(result.error||'ChatGPT 분석에 실패했습니다.');
+  return result;
+ }catch(error){
+  if(task.cancelled||jobStops.has(entry.id))throw new Error('처리를 중지했습니다.');
+  if(error.name==='AbortError')throw new Error('처리 시간이 초과되었습니다. 다시 시도해 주세요.');
+  throw error;
+ }finally{clearTimeout(timer);aiRequests.get(entry.id)?.delete(task);if(!aiRequests.get(entry.id)?.size)aiRequests.delete(entry.id);}
+}
+async function stopSummary(id){
+ const task=summaryTasks.get(id);if(!task||task.state!=='loading')return;
+ task.state='stopped';task.error='요약 생성을 중지했습니다. 다시 시작할 수 있습니다.';
+ try{await cancelAI(id);}catch(error){task.error=errorReason(error);}
+ if(inputState.screen==='summary')renderSummaryTab(id);
 }
 function classificationChips(classification){
  const wrap=element('div','lecture-tags');
@@ -731,19 +1057,19 @@ async function summarizeLecture(entry,retry=false){
  const prior=summaryTasks.get(entry.id);
  if(entry.summary?.revision===entry.revision||prior?.revision===entry.revision&&(!retry||prior.state==='loading'))return;
  summaryTasks.set(entry.id,{revision:entry.revision,state:'loading'});
- if(retry&&active?.jobId===entry.id)renderPanel();
+ if(retry&&summaryDocumentId===entry.id)renderSummaryTab(entry.id);
  try{
   const result=await requestLectureAI(entry,'summarize');
   const current=jobs.get(entry.id);
-  if(!current||current.revision!==entry.revision||current.state!=='done')return;
+  if(!current||current.revision!==entry.revision||current.state!=='done'||summaryTasks.get(entry.id)?.state==='stopped')return;
   await commit(current,{summary:{...result,revision:entry.revision,generatedAt:Date.now()}});
   summaryTasks.delete(entry.id);
  }catch(error){
   if(error instanceof JobConflict&&error.current)keepRecord(error.current);
-  summaryTasks.set(entry.id,{revision:entry.revision,state:'failed',error:errorReason(error)});
+  if(summaryTasks.get(entry.id)?.state!=='stopped')summaryTasks.set(entry.id,{revision:entry.revision,state:'failed',error:errorReason(error)});
  }finally{
   if(jobs.get(entry.id)?.revision!==entry.revision&&summaryTasks.get(entry.id)?.revision===entry.revision)summaryTasks.delete(entry.id);
-  if(inputState.screen==='map'&&active?.jobId===entry.id)renderPanel();
+  if(inputState.screen==='summary'&&summaryDocumentId===entry.id)renderSummaryTab(entry.id);
  }
 }
 function renderLectureSummary(panel,entry){
@@ -759,26 +1085,43 @@ function renderLectureSummary(panel,entry){
   if(summary.limitations)section.append(element('p','summary-limit',summary.limitations));
   section.append(element('p','summary-caption','ChatGPT 요약 · 저장된 결과 · 중요한 내용은 원문과 함께 확인하세요.'));
  }else{
-  const task=summaryTasks.get(entry.id),failed=task?.revision===entry.revision&&task.state==='failed';
+  const task=summaryTasks.get(entry.id),failed=task?.revision===entry.revision&&['failed','stopped'].includes(task.state);
   const status=element('p',failed?'job-error':'summary-loading',failed?task.error:'ChatGPT가 강의 내용을 요약하고 있습니다…');status.setAttribute('role','status');section.append(status);
   if(failed)section.append(button('요약 다시 시도',()=>summarizeLecture(jobs.get(entry.id),true),'quiet'));
-  else{section.setAttribute('aria-busy','true');void summarizeLecture(entry);}
+  else{section.setAttribute('aria-busy','true');section.append(button('요약 중지',()=>stopSummary(entry.id),'quiet'));void summarizeLecture(entry);}
  }
  panel.append(section);
+}
+
+let summaryDocumentId=null;
+function renderSummaryTab(id){
+ const entries=mapJobs().filter(job=>job.kind==='file'&&job.state==='done'&&lectureExtensions.test(job.name));
+ const picker=$('[data-summary="select"]'),body=$('[data-summary="body"]');
+ const requested=id===undefined?summaryDocumentId:id;
+ summaryDocumentId=entries.some(job=>job.id===requested)?requested:null;
+ picker.replaceChildren();const placeholder=element('option','','자료를 선택해 주세요');placeholder.value='';picker.append(placeholder);
+ for(const entry of entries){const option=element('option','',entry.name);option.value=entry.id;picker.append(option);}
+ picker.value=summaryDocumentId||'';picker.disabled=!entries.length;body.replaceChildren();
+ const entry=entries.find(job=>job.id===summaryDocumentId);
+ $('[data-summary="title"]').textContent=entry?entry.name:'자료를 선택해 주세요';
+ if(!entry){body.append(element('p','status',entries.length?'왼쪽 목록에서 요약할 강의자료를 선택하세요.':'이 지도에 분류 완료된 강의자료가 없습니다. 자료를 업로드해 주세요.'));return;}
+ if(entry.result?.classification)body.append(classificationChips(entry.result.classification));
+ body.append(button('원본 받기',()=>originalDownload(entry),'quiet'),materialControls(entry));
+ renderLectureSummary(body,entry);
 }
 
 const graphScreen=$('[data-screen="map"]'),inboxScreen=$('[data-screen="inbox"]');
 const editDialog=$('.memo-modal'),filePicker=$('[data-input="files"]'),repairPicker=$('[data-input="repair"]');
 let rowLimit=40;
 const cachedRows=new Map();
-function availableOnMap(job){return job.state==='done'||(job.state==='failed'&&job.checkpoint==='stored');}
+function availableOnMap(job){return Boolean(job.result?.classification)||job.state==='done'||(job.state==='failed'&&job.checkpoint==='stored');}
 function mapFromJobs(){
  const previous=inputState.graph==='mine'?active?.id:null;
  inputState.graph='mine';startData(currentMap().name);
- const source=mapJobs().filter(availableOnMap).sort((a,b)=>a.created-b.created);
+ const source=mapJobs().filter(availableOnMap).sort(materialOrder);
  for(const job of source){
-  const classification=job.state==='done'?job.result?.classification:null;
-  const folders=job.kind==='note'?['메모']:classification?[classification.course,classification.topic]:['미분류'];
+  const classification=job.result?.classification;
+  const folders=materialFolders(job);
   let parent='';
   for(const name of folders){
    const key=parent+'/intake:'+encodeURIComponent(name);
@@ -805,7 +1148,7 @@ function storedDocument(panel,entry){
  if(isNote)bar.append(button('메모 편집',()=>beginEdit(entry),'quiet'));
  bar.append(button('원본 받기',()=>originalDownload(entry),'quiet'),
           button('처리 현황',()=>showScreen('inbox'),'quiet'));
- panel.append(bar);
+ panel.append(bar,materialControls(entry));
  if(!isNote&&entry.history.length){
   const history=element('details','memo-history');history.append(element('summary','','교체 전 원본 '+entry.history.length+'개'));
   for(const past of [...entry.history].reverse())history.append(button('v'+past.revision+' · '+past.name,()=>originalDownload({kind:'file',source:past.source,name:past.name}),'quiet'));
@@ -818,7 +1161,7 @@ function storedDocument(panel,entry){
   }else{
    panel.append(button('AI로 분류하기',()=>queueChange(jobs.get(entry.id),{checkpoint:'stored',result:null,summary:null}).catch(()=>{}),'quiet'));
   }
-  if(lectureExtensions.test(entry.name))renderLectureSummary(panel,entry);
+  if(lectureExtensions.test(entry.name))panel.append(button('내용 요약 보기',()=>showScreen('summary',entry.id),'primary'));
  }
  if(entry.result?.onlySource){panel.append(element('p','status','원본 파일을 보관했습니다.'));return;}
  const preview=isNote?entry.body:entry.result?.preview||'';
@@ -838,14 +1181,14 @@ function showScreen(name,docId){
  const wasMap=inputState.screen==='map';
  inputState.screen=name;
  const showMap=name==='map';
- graphScreen.hidden=!showMap;inboxScreen.hidden=showMap;
+ graphScreen.hidden=!showMap;inboxScreen.hidden=name!=='inbox';$('[data-screen="summary"]').hidden=name!=='summary';
  root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
  if(showMap){
   const hasArchive=mapJobs().some(availableOnMap);
   if(docId||(hasArchive&&archiveDirty&&inputState.graph!=='folder'))mapFromJobs();
   if(!wasMap)resize();
   if(docId)openNode('job:'+docId);
- }else{setSpin(false);renderJobs();}
+ }else{setSpin(false);if(name==='summary')renderSummaryTab(docId);else renderJobs();}
 }
 function formatJobTime(time){return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(time);}
 function jobType(entry){
@@ -863,8 +1206,9 @@ function makeJobRow(entry){
  head.append(badge,labels,pill);wrap.append(head);
  let detail='';
  if(entry.state==='done')detail=entry.result.classification?'AI 분류 완료 · '+entry.result.classification.course+' / '+entry.result.classification.topic:entry.result.onlySource?'원본 파일 보관 완료':'본문 '+entry.result.lines.toLocaleString('ko-KR')+'줄 정리 완료';
+ else if(entry.state==='paused'||entry.state==='cancelled')detail=entry.error;
  else if(entry.state==='failed')detail=entry.checkpoint==='stored'?'원본 보관 완료 · 내용 정리 실패':'원본 보관 실패';
- else detail=entry.state==='queued'?'처리 순서를 기다리고 있습니다.':entry.state==='storing'?'원본을 보관하고 있습니다.':entry.state==='stored'?'AI 분류를 기다리고 있습니다.':entry.kind==='file'?'ChatGPT가 과목과 주제를 분류하고 있습니다.':'메모를 정리하고 있습니다.';
+ else detail=entry.state==='queued'?'처리 순서를 기다리고 있습니다.':entry.state==='storing'?'원본을 보관하고 있습니다.':entry.state==='stored'?'AI 분류를 기다리고 있습니다.':entry.kind==='file'?(entry.checkpoint==='classified'?'ChatGPT가 요약을 생성하고 있습니다.':'본문·이미지를 읽고 과목과 주제를 분류하고 있습니다.'):'메모를 정리하고 있습니다.';
  const status=element('div','job-stage',detail);
  if(entry.state!=='done'){
   const bars=element('span','stage-bars');bars.setAttribute('aria-hidden','true');
@@ -873,6 +1217,10 @@ function makeJobRow(entry){
   status.prepend(bars);
  }
  if(entry.attempt>1)status.append(' · '+entry.attempt+'번째 시도');
+ if(group==='working'){
+  ops.append(button('중지',()=>stopJob(entry.id),'quiet'),button('취소',()=>stopJob(entry.id,'cancelled'),'quiet danger'));
+ }
+ if(entry.state==='paused')ops.append(button('재개',()=>resumeJob(entry.id).catch(e=>announceJob(errorReason(e))),'quiet'),button('취소',()=>stopJob(entry.id,'cancelled'),'quiet danger'));
  if(entry.state==='failed'){
   const again=button('다시 시도',()=>retry(entry.id),'quiet retry');again.disabled=pendingChanges.has(entry.id);ops.append(again);
   if(entry.kind==='file'){
@@ -881,8 +1229,8 @@ function makeJobRow(entry){
   }
  }
  if(entry.kind==='note'&&group!=='working')ops.append(button('편집',()=>beginEdit(entry),'quiet'));
- if(entry.state==='done')ops.append(button(entry.kind==='file'?'지도에서 요약 보기':'지도에서 열기',()=>showScreen('map',entry.id),'quiet'));
- lower.append(status,ops);wrap.append(lower);
+ if(entry.state==='done')ops.append(button(entry.kind==='file'?'내용 요약 보기':'지도에서 열기',()=>showScreen(entry.kind==='file'?'summary':'map',entry.id),'quiet'));
+ lower.append(status,ops);wrap.append(lower,materialControls(entry));
  if(entry.error)wrap.append(element('p','job-error',entry.error));
  const steps=element('details','job-steps');steps.append(element('summary','','처리 단계'));
  const timeline=element('ol');
@@ -895,7 +1243,7 @@ function makeJobRow(entry){
 function renderJobs(){
  renderMapControls();
  const list=jobUi('list'),all=mapJobs().sort((a,b)=>b.updated-a.updated||b.created-a.created);
- const counts={all:all.length,working:0,done:0,failed:0};
+ const counts={all:all.length,working:0,done:0,failed:0,paused:0,cancelled:0};
  for(const entry of all)counts[jobGroup(entry)]++;
  root.querySelectorAll('[data-filter]').forEach(b=>{
   const key=b.dataset.filter;b.querySelector('strong').textContent=String(counts[key]);b.setAttribute('aria-pressed',String(key===inputState.filter));
@@ -912,7 +1260,7 @@ function renderJobs(){
  list.querySelectorAll('.queue-empty,.more-rows').forEach(e=>e.remove());
  if(!items.length){
   const empty=element('div','queue-empty'),glyph=element('div','empty-icon');glyph.append(icon(inputState.filter==='failed'?'check':'layers'));
-  const emptyTitle={all:'아직 추가한 자료가 없습니다',working:'처리 중인 자료가 없습니다',done:'완료된 자료가 없습니다',failed:'실패한 자료가 없습니다'};
+  const emptyTitle={all:'아직 추가한 자료가 없습니다',working:'처리 중인 자료가 없습니다',done:'완료된 자료가 없습니다',failed:'실패한 자료가 없습니다',paused:'중지한 자료가 없습니다',cancelled:'취소한 자료가 없습니다'};
   empty.append(glyph,element('strong','',emptyTitle[inputState.filter]));
   if(!all.length)empty.append(element('p','','파일을 놓거나 빠른 메모로 첫 자료를 추가하세요.'));
   list.append(empty);return;
@@ -936,8 +1284,12 @@ function beginEdit(entry){
 }
 function setFilter(filter){inputState.filter=filter;rowLimit=40;renderJobs();}
 function wireIntake(){
- wireMapLibrary();
- action('upload-lectures').onclick=()=>filePicker.click();
+ wireMapLibrary();wireMaterialActions();
+ action('pause-all').onclick=()=>Promise.all(mapJobs().filter(j=>jobGroup(j)==='working').map(j=>stopJob(j.id)));
+ action('cancel-all').onclick=()=>Promise.all(mapJobs().filter(j=>['working','paused'].includes(jobGroup(j))).map(j=>stopJob(j.id,'cancelled')));
+ action('resume-all').onclick=async()=>{for(const entry of mapJobs().filter(j=>j.state==='paused'))await resumeJob(entry.id);};
+ $('[data-summary="select"]').onchange=e=>renderSummaryTab(e.target.value);
+ action('upload-lectures').onclick=()=>{showScreen('inbox');$('.intake-tools').scrollIntoView({block:'start'});$('[data-upload-ocr]').focus();};
  action('check-ai').onclick=checkAiConnection;
  void checkAiConnection();
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showScreen(b.dataset.view));
@@ -1048,7 +1400,7 @@ surface.onkeydown=e=>{
  else pan((Number(k==='arrowleft'||k==='a')-Number(k==='arrowright'||k==='d'))*20,(Number(k==='arrowup'||k==='w')-Number(k==='arrowdown'||k==='s'))*20);
  schedule();
 };
-root.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputState.screen==='map'&&!editDialog.open&&!mapDialog.open&&route.length){e.preventDefault();up();surface.focus({preventScroll:true});}});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputState.screen==='map'&&!editDialog.open&&!mapDialog.open&&!materialDialog.open&&!zipDialog.open&&route.length){e.preventDefault();up();surface.focus({preventScroll:true});}});
 glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer=null;glCanvas.hidden=true;renderControls();schedule();});
 glCanvas.addEventListener('webglcontextrestored',()=>{initializeGL();refresh();resize();});
 sample();initializeGL();rebuildGraph();renderPanel();renderControls();resize();new ResizeObserver(()=>{if(!graphScreen.hidden)resize();}).observe(field);wireIntake();

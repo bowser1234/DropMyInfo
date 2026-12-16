@@ -55,7 +55,7 @@ surface.onkeydown=e=>{
  else pan((Number(k==='arrowleft'||k==='a')-Number(k==='arrowright'||k==='d'))*20,(Number(k==='arrowup'||k==='w')-Number(k==='arrowdown'||k==='s'))*20);
  schedule();
 };
-root.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputState.screen==='map'&&!editDialog.open&&!mapDialog.open&&route.length){e.preventDefault();up();surface.focus({preventScroll:true});}});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputState.screen==='map'&&!editDialog.open&&!mapDialog.open&&!materialDialog.open&&!zipDialog.open&&route.length){e.preventDefault();up();surface.focus({preventScroll:true});}});
 glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer=null;glCanvas.hidden=true;renderControls();schedule();});
 glCanvas.addEventListener('webglcontextrestored',()=>{initializeGL();refresh();resize();});
 sample();initializeGL();rebuildGraph();renderPanel();renderControls();resize();new ResizeObserver(()=>{if(!graphScreen.hidden)resize();}).observe(field);wireIntake();
